@@ -1,8 +1,8 @@
 # PayoutTrace — native Python SDK
 
-**Release candidate `0.3.0a1`** · MIT · Python 3.10+
+**Published alpha `0.3.0a1`** · MIT · Python 3.10+
 
-Version alignment only: this SDK retains the existing whole-IDR reconciliation API v1. New finance, analytics and exchange workspace SDK modules are JavaScript/TypeScript only. The verified published Python version remains 0.2.0a1 until separate publication.
+Version alignment only: this SDK retains the existing whole-IDR reconciliation API v1. New finance, analytics and exchange workspace SDK modules are JavaScript/TypeScript only. [PyPI 0.3.0a1](https://pypi.org/project/payouttrace/0.3.0a1/) is published and its wheel and sdist match the GitHub release assets.
 
 [Repository](https://github.com/wauprianto/PayoutTrace) · [Report contract](https://github.com/wauprianto/PayoutTrace/blob/main/docs/guide.md) · [Bahasa Indonesia](#bahasa-indonesia)
 
@@ -11,6 +11,13 @@ using standard-library Python. No Node.js, third-party runtime dependencies, acc
 hosted database or internet connection is needed. Inputs remain local unless you deliberately
 send the resulting reports elsewhere. The JavaScript SDK is a separate implementation; cross-SDK
 tests compare complete version-1 report objects.
+
+## Install the verified alpha
+
+```sh
+python -m pip install payouttrace==0.3.0a1
+python -m payouttrace --version
+```
 
 ## Install locally from this source
 
@@ -21,9 +28,7 @@ python -m pip install ./python
 python -m payouttrace --version
 ```
 
-This is a candidate; these commands install local source, not a claim of PyPI publication.
-After an authorized package release, verify its project name and version directly against its
-registry listing. To use a local wheel instead, build from this directory with
+These commands install local source rather than the published wheel. Verify the package version against its registry listing. To use a local wheel instead, build from this directory with
 `python -m build` (build tooling is separate from runtime requirements).
 
 ## Read CSV or JSON reports

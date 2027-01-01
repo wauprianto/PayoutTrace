@@ -2,11 +2,11 @@
 
 [English](README.md) · [Tutorial 10 menit](docs/getting-started.md) · [Umpan balik](docs/community-feedback.md) · [Format dan plugin](docs/guide.md) · [Odoo](docs/odoo.md) · [Arsitektur](docs/architecture.md) · [Kontribusi](CONTRIBUTING.md)
 
-**Telusuri selisih pencairan hingga ke ID pesanan.** PayoutTrace mencocokkan pesanan dengan mutasi, memeriksa biaya satu per satu dan melacak refund yang baru muncul pada bulan berikutnya. Gunakan aplikasi HTML offline, pustaka JavaScript atau terminal. Rilis alpha ini menggunakan nominal rupiah bulat (IDR). [Rilis GitHub](https://github.com/wauprianto/PayoutTrace/releases/tag/v0.2.0-alpha.1) · [PyPI](https://pypi.org/project/payouttrace/0.2.0a1/) · [GHCR](https://github.com/wauprianto/PayoutTrace/pkgs/container/payouttrace). [Tap Homebrew](https://github.com/wauprianto/homebrew-payouttrace) juga tersedia (macOS ARM64 teruji; Intel/Linux belum diverifikasi). [npm](https://www.npmjs.com/package/payouttrace/v/0.2.0-alpha.1) telah terbit; instal dengan `npm install payouttrace@next`. Listing WinGet masih menunggu.
+**Telusuri selisih pencairan hingga ke ID pesanan.** PayoutTrace mencocokkan pesanan dengan mutasi, memeriksa biaya satu per satu dan melacak refund yang baru muncul pada bulan berikutnya. Gunakan aplikasi HTML offline, pustaka JavaScript atau terminal. **Alpha terbaru terverifikasi: 0.3.0-alpha.1.** Mesin rekonsiliasi inti memakai rupiah bulat (IDR); ruang kerja finansial juga mendukung buku besar per mata uang. [Rilis GitHub](https://github.com/wauprianto/PayoutTrace/releases/tag/v0.3.0-alpha.1) · [PyPI](https://pypi.org/project/payouttrace/0.3.0a1/) · [GHCR](https://github.com/wauprianto/PayoutTrace/pkgs/container/payouttrace). [Tap Homebrew](https://github.com/wauprianto/homebrew-payouttrace) tersedia untuk versi sebelumnya 0.2.0-alpha.1 (macOS ARM64 teruji; formula versi baru belum diperbarui). [npm](https://www.npmjs.com/package/payouttrace/v/0.3.0-alpha.1) telah terbit; instal dengan `npm install payouttrace@0.3.0-alpha.1` atau `npm install payouttrace@next` (tag `latest` masih menunjuk alpha sebelumnya). Listing WinGet masih menunggu.
 
 ## Mulai di Windows
 
-Unduh **PayoutTrace.html** dari rilis GitHub, verifikasi SHA256SUMS.txt, lalu klik dua kali dan buka di Edge atau Chrome. Tidak perlu instalasi, internet, atau akun marketplace. Jika mulai dari [kode sumber alpha 0.2](https://github.com/wauprianto/PayoutTrace/archive/refs/tags/v0.2.0-alpha.1.zip), ekstrak ZIP dan buka terminal di folder proyek dengan Node.js 20 atau lebih baru.
+Unduh **PayoutTrace.html** dari rilis GitHub, verifikasi SHA256SUMS.txt, lalu klik dua kali dan buka di Edge atau Chrome. Tidak perlu instalasi, internet, atau akun marketplace. Jika mulai dari [kode sumber alpha 0.3](https://github.com/wauprianto/PayoutTrace/archive/refs/tags/v0.3.0-alpha.1.zip), ekstrak ZIP dan buka terminal di folder proyek dengan Node.js 20 atau lebih baru.
 
 ```powershell
 node scripts/build.js
@@ -60,17 +60,17 @@ Gunakan folder keluaran baru untuk setiap pemeriksaan. Opsi `--fail-on-findings`
 ### Audit dan distribusi lintas platform
 
 SDK Python native tersedia di `python/`; kontrak rekonsiliasi yang sama diuji
-terhadap SDK JavaScript. Instal versi alpha PyPI dalam virtual environment Python 3.10+ dengan `python -m pip install payouttrace==0.2.0a1`
+terhadap SDK JavaScript. Instal versi alpha PyPI dalam virtual environment Python 3.10+ dengan `python -m pip install payouttrace==0.3.0a1`
 dan coba `python -m payouttrace demo --out demo-python`. Baca [arsitektur](docs/architecture.md) dan
 [status distribusi](docs/distribution.md) untuk tahapan paket.
 
-Untuk CLI Homebrew, jalankan `brew install wauprianto/payouttrace/payouttrace`.
+Untuk CLI Homebrew alpha 0.2 sebelumnya, jalankan `brew install wauprianto/payouttrace/payouttrace`.
 
 Viewer Docker lokal tersedia melalui GHCR publik (AMD64 dan ARM64):
 
 ```sh
-docker pull ghcr.io/wauprianto/payouttrace:0.2.0-alpha.1
-docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/wauprianto/payouttrace:0.2.0-alpha.1
+docker pull ghcr.io/wauprianto/payouttrace:0.3.0-alpha.1
+docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/wauprianto/payouttrace:0.3.0-alpha.1
 ```
 
 Buka http://127.0.0.1:8080; jangan buka port ke publik. Manifest image publik dan build CI lulus; runtime image publik baru belum diuji secara independen. Instalasi lokal Odoo 19/PostgreSQL, tiga tes framework, ACL API, ekspor JSON desktop dan CSV pada viewport mobile lulus dengan data sintetis, bukan sertifikasi akuntansi produksi.
@@ -83,8 +83,8 @@ pembukuan; simpan sumber asli dan manifest di lokasi terlindungi.
 
 Tim ERP, pengembang software akuntansi, seller, dan platform omnichannel bisa menyumbang contoh sintetis atau [mendukung pemeliharaan](https://github.com/sponsors/wauprianto). Jangan mengunggah data toko atau kredensial asli. Lisensi [MIT](LICENSE).
 
-### Unified Studio — kandidat 0.3.0-alpha.1
+### Unified Studio — 0.3.0-alpha.1
 
-Source main memiliki satu ruang kerja offline mode terang/gelap: rekonsiliasi bank, multi-toko, aturan biaya bertanggal, pelacakan settlement, catatan sengketa, XLSX, kontribusi per SKU, peramalan arus kas, impor ERP, buku besar terpisah per mata uang dan snapshot, serta adapter marketplace. Clone source main terbaru dan gunakan perintah build di atas untuk mencoba kandidat; ZIP bertag 0.2 tidak memuat fitur baru. Tautan unduhan dan versi instalasi di atas masih menunjuk alpha 0.2 yang terverifikasi.
+Source main memiliki satu ruang kerja offline mode terang/gelap: rekonsiliasi bank, multi-toko, aturan biaya bertanggal, pelacakan settlement, catatan sengketa, XLSX, kontribusi per SKU, peramalan arus kas, impor ERP, buku besar terpisah per mata uang dan snapshot, serta adapter marketplace. Unduh HTML offline terverifikasi di atas atau bangun source bertag 0.3. Versi alpha sebelumnya tetap tersedia.
 
-Modul SDK baru tersedia hanya untuk JavaScript/TypeScript: `payouttrace/finance`, `payouttrace/analytics`, `payouttrace/exchange`. Python mempertahankan API rekonsiliasi IDR v1. Baca [catatan kandidat](docs/releases/0.3.0-alpha.1.md), [panduan ruang kerja](docs/financial-workspace.md), [analitik](docs/analytics.md), serta [Excel/ERP](docs/excel-erp.md). Kompatibilitas laporan marketplace asli dan penerimaan pilot masih belum terverifikasi.
+Modul SDK baru tersedia hanya untuk JavaScript/TypeScript: `payouttrace/finance`, `payouttrace/analytics`, `payouttrace/exchange`. Python mempertahankan API rekonsiliasi IDR v1. Baca [catatan rilis](docs/releases/0.3.0-alpha.1.md), [panduan ruang kerja](docs/financial-workspace.md), [analitik](docs/analytics.md), serta [Excel/ERP](docs/excel-erp.md). Kompatibilitas laporan marketplace asli dan penerimaan pilot masih belum terverifikasi.
