@@ -140,9 +140,31 @@ jobs:
       - run: docker build -t payouttrace-ci .
       - name: Offline server smoke
         run: |
-          docker run -d --rm --name payouttrace-ci --read-only --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:8080:8080 payouttrace-ci
-          trap 'docker stop payouttrace-ci' EXIT
-          curl --retry 10 --retry-connrefused --retry-delay 1 --fail http://127.0.0.1:8080/health
+          docker run -d --name payouttrace-ci --read-only --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:8080:8080 payouttrace-ci
+          cleanup() {
+            rc=$?
+            if [ "$rc" -ne 0 ]; then
+              docker logs payouttrace-ci || true
+              docker inspect --format '{{.State.Status}} {{.State.ExitCode}}' payouttrace-ci || true
+            fi
+            docker rm -f payouttrace-ci >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+          # The port mapping may accept connections before Node starts listening.
+          # Retry all transient connection failures, including ECONNRESET.
+          ready=false
+          for attempt in $(seq 1 30); do
+            if curl --connect-timeout 2 --max-time 3 -fsS http://127.0.0.1:8080/health; then
+              ready=true
+              break
+            fi
+            if [ "$(docker inspect --format '{{.State.Running}}' payouttrace-ci)" != true ]; then
+              echo "Container stopped during startup" >&2
+              exit 1
+            fi
+            sleep 1
+          done
+          test "$ready" = true
           curl -fsSI http://127.0.0.1:8080/ | grep -i "connect-src 'none'"
           test "$(curl -s -o /dev/null -w '%{http_code}' -X POST -d 'test' http://127.0.0.1:8080/)" = 405
           test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: external.invalid' http://127.0.0.1:8080/)" = 403
