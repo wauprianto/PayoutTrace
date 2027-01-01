@@ -6,7 +6,7 @@
 
 ## Mulai di Windows
 
-Unduh **PayoutTrace.html** dari rilis GitHub, verifikasi SHA256SUMS.txt, lalu klik dua kali dan buka di Edge atau Chrome. Tidak perlu instalasi, internet, atau akun marketplace. Jika mulai dari [kode sumber](https://github.com/wauprianto/PayoutTrace/archive/refs/tags/v0.2.0-alpha.1.zip), ekstrak ZIP dan buka terminal di folder proyek dengan Node.js 20 atau lebih baru.
+Unduh **PayoutTrace.html** dari rilis GitHub, verifikasi SHA256SUMS.txt, lalu klik dua kali dan buka di Edge atau Chrome. Tidak perlu instalasi, internet, atau akun marketplace. Jika mulai dari [kode sumber alpha 0.2](https://github.com/wauprianto/PayoutTrace/archive/refs/tags/v0.2.0-alpha.1.zip), ekstrak ZIP dan buka terminal di folder proyek dengan Node.js 20 atau lebih baru.
 
 ```powershell
 node scripts/build.js
@@ -83,9 +83,8 @@ pembukuan; simpan sumber asli dan manifest di lokasi terlindungi.
 
 Tim ERP, pengembang software akuntansi, seller, dan platform omnichannel bisa menyumbang contoh sintetis atau [mendukung pemeliharaan](https://github.com/sponsors/wauprianto). Jangan mengunggah data toko atau kredensial asli. Lisensi [MIT](LICENSE).
 
-### Kandidat ruang kerja (belum dirilis)
-Kandidat terisolasi menambahkan modul finansial, analitik, pertukaran Excel/ERP,
-dan ruang kerja offline dua tema. Lihat [panduan ruang kerja](docs/financial-workspace.md),
-[perangkat finansial](docs/finance-tools.md), [analitik](docs/analytics.md), dan
-[Excel/ERP](docs/excel-erp.md). Perubahan belum termasuk dalam alpha yang diterbitkan.
-Pengujian adapter sintetis bukan bukti kompatibilitas laporan marketplace aktual.
+### Unified Studio — kandidat 0.3.0-alpha.1
+
+Source main memiliki satu ruang kerja offline mode terang/gelap: rekonsiliasi bank, multi-toko, aturan biaya bertanggal, pelacakan settlement, catatan sengketa, XLSX, kontribusi per SKU, peramalan arus kas, impor ERP, buku besar terpisah per mata uang dan snapshot, serta adapter marketplace. Clone source main terbaru dan gunakan perintah build di atas untuk mencoba kandidat; ZIP bertag 0.2 tidak memuat fitur baru. Tautan unduhan dan versi instalasi di atas masih menunjuk alpha 0.2 yang terverifikasi.
+
+Modul SDK baru tersedia hanya untuk JavaScript/TypeScript: `payouttrace/finance`, `payouttrace/analytics`, `payouttrace/exchange`. Python mempertahankan API rekonsiliasi IDR v1. Baca [catatan kandidat](docs/releases/0.3.0-alpha.1.md), [panduan ruang kerja](docs/financial-workspace.md), [analitik](docs/analytics.md), serta [Excel/ERP](docs/excel-erp.md). Kompatibilitas laporan marketplace asli dan penerimaan pilot masih belum terverifikasi.

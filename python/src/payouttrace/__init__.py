@@ -5,7 +5,7 @@ from .demo import demo_data
 from .engine import COMPONENTS, EVENT_FIELDS, KINDS, MAX_SAFE_INTEGER, ORDER_FIELDS, amount, reconcile, valid_date
 from .formats import PROFILES, Registry, create_registry, csv_text, parse_csv, read_report, results_csv
 
-__version__ = "0.2.0a1"
+__version__ = "0.3.0a1"
 __all__ = [
     "COMPONENTS", "EVENT_FIELDS", "KINDS", "MAX_SAFE_INTEGER", "ORDER_FIELDS", "PROFILES", "Registry",
     "amount", "create_registry", "csv_text", "demo_data", "parse_csv", "read_report",

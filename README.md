@@ -8,7 +8,7 @@ No marketplace password, hosted database or runtime package required. This alpha
 
 ## Try it locally
 
-Download the offline `PayoutTrace.html` from the [GitHub release](https://github.com/wauprianto/PayoutTrace/releases/tag/v0.2.0-alpha.1) and verify it against SHA256SUMS.txt. For a source build with Node.js 20+, run these commands from a clone or the extracted [tagged source archive](https://github.com/wauprianto/PayoutTrace/archive/refs/tags/v0.2.0-alpha.1.zip).
+Download the offline `PayoutTrace.html` from the [GitHub release](https://github.com/wauprianto/PayoutTrace/releases/tag/v0.2.0-alpha.1) and verify it against SHA256SUMS.txt. For the published 0.2 alpha source build with Node.js 20+, run these commands from the extracted [tagged source archive](https://github.com/wauprianto/PayoutTrace/archive/refs/tags/v0.2.0-alpha.1.zip).
 
 ```sh
 node scripts/build.js
@@ -103,9 +103,8 @@ and manifest separately in protected storage.
 
 ERP teams, accounting vendors, sellers and omnichannel platforms can contribute anonymized format specifications, synthetic fixtures or [sponsor maintenance](https://github.com/sponsors/wauprianto). High-value work includes versioned report mappings and documented refund cases. See [contribution guidelines](CONTRIBUTING.md). Licensed under [MIT](LICENSE).
 
-### Unreleased workspace candidate
-The isolated candidate adds separate local finance, analytics and exchange SDK
-subpaths and a dual-theme offline workspace. See [financial workspace](docs/financial-workspace.md),
-[finance tools](docs/finance-tools.md), [analytics](docs/analytics.md), and
-[Excel/ERP](docs/excel-erp.md). These changes are not part of the published alpha.
-Synthetic adapter checks are not evidence of compatibility with current real merchant exports.
+### Unified Studio — 0.3.0-alpha.1 candidate
+
+The main source includes a unified light/dark offline workspace: **bank matching, scoped multi-store reporting, effective-dated fees, settlement tracking, local disputes, XLSX, SKU contribution, cash-flow forecasting, ERP import, separate currency ledgers and snapshots**, alongside marketplace adapters. Clone the current main source, then run the same build commands above to try these features (the tagged 0.2 source does not contain them). The pin and download links above still point to the verified 0.2 alpha, not this candidate.
+
+The new SDK modules are JavaScript/TypeScript only: `payouttrace/finance`, `payouttrace/analytics`, `payouttrace/exchange`. Python retains the existing IDR reconciliation API v1. See [release candidate notes](docs/releases/0.3.0-alpha.1.md), [financial workspace](docs/financial-workspace.md), [analytics](docs/analytics.md) and [Excel/ERP](docs/excel-erp.md). Actual marketplace reports and pilot acceptance remain unverified.

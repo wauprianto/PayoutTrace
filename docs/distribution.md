@@ -121,11 +121,11 @@ default. Before invoking:
    (approved reviewer, deployment branches/tags as supported; do not assume
    these protections are already configured).
 2. With owner approval, create a reviewed tag matching the package version
-   (for this candidate `v0.2.0-alpha.1`) on that exact commit. The workflow
+   (for example `v0.3.0-alpha.1` after approval) on that exact commit. The workflow
    refuses a missing or different tag, main/CI mismatch, version mismatch,
    fork repository or wrong confirmation.
 3. Run **PayoutTrace manual release** from `main`. Enter the reviewed tag and
-   the exact confirmation `RELEASE v0.2.0-alpha.1`. Select **only** authorized
+   the exact confirmation matching the approved tag (e.g. `RELEASE v0.3.0-alpha.1`). Select **only** authorized
    targets. All-off still builds and verifies downloadable artifacts without
    registry publication; use that mode first to review output. The workflow
    produces the npm tarball, Python wheel/sdist, offline HTML, Windows x64/arm64
