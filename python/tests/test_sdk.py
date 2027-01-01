@@ -218,7 +218,7 @@ class CLITests(unittest.TestCase):
             self.assertEqual(set(p.name for p in output.iterdir()),
                              {"results.csv", "orphans.csv", "report.json", "summary.json", "manifest.json"})
             manifest = json.loads((output / "manifest.json").read_bytes())
-            self.assertEqual(manifest["version"], "0.2.0a1")
+            self.assertEqual(manifest["version"], "0.3.0a1")
             self.assertEqual(manifest["inputs"][0], {"role": "orders", "source": "orders.csv",
                  **fingerprint((EXAMPLES / "orders.csv").read_bytes())})
             self.assertEqual(verify_manifest(output)["verified"], 4)

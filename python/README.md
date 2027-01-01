@@ -1,6 +1,8 @@
 # PayoutTrace — native Python SDK
 
-**Release candidate `0.2.0a1`** · MIT · Python 3.10+
+**Release candidate `0.3.0a1`** · MIT · Python 3.10+
+
+Version alignment only: this SDK retains the existing whole-IDR reconciliation API v1. New finance, analytics and exchange workspace SDK modules are JavaScript/TypeScript only. The verified published Python version remains 0.2.0a1 until separate publication.
 
 [Repository](https://github.com/wauprianto/PayoutTrace) · [Report contract](https://github.com/wauprianto/PayoutTrace/blob/main/docs/guide.md) · [Bahasa Indonesia](#bahasa-indonesia)
 
