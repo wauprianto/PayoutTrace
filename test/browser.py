@@ -9,7 +9,7 @@ import os
 import csv
 import io
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 root = Path(__file__).resolve().parents[1]
 fixture = root / 'examples'
@@ -34,10 +34,12 @@ def test_browser(browser):
     def download(action):
         with p.expect_download() as dl:
             click(action)
-        return dl.value.path().read_text(encoding='utf-8-sig')
+        contents=dl.value.path().read_text(encoding='utf-8-sig')
+        if action in {'csv','orphans','json','summary','channels'}: closed()
+        return contents
 
     def contains(text, parent='body'):
-        assert text in p.locator(parent).inner_text(), text
+        expect(p.locator(parent)).to_contain_text(text, use_inner_text=True)
 
     def screenshot(name):
         directory=os.getenv('SCREENSHOT_DIR')
@@ -46,7 +48,12 @@ def test_browser(browser):
             p.screenshot(path=path/(name+'.png'),full_page=True,animations='disabled')
 
     def closed():
-        p.locator('dialog').wait_for(state='hidden')
+        modal=p.locator('dialog')
+        modal.wait_for(state='hidden')
+        # Native <dialog> becomes hidden before its asynchronous close event.
+        # The app clears its contents and restores the opener in that event.
+        # Wait for cleanup before focusing/activating the next control.
+        expect(modal).to_be_empty()
 
     def import_fixture(files_orders=None, files_events=None, overrides=None, profile=None, plugin=None, append=False):
         click('import')
@@ -77,13 +84,14 @@ def test_browser(browser):
     for stage,value in expected_stages.items():
         control=p.locator(f'[data-act="flow:{stage}"]')
         assert value in control.inner_text(), (stage,value)
-        control.focus();p.keyboard.press('Enter');contains(value,'dialog')
-        assert p.locator('dialog[open]').count()==1
+        control.focus();expect(control).to_be_focused()
+        control.press('Enter')
+        expect(p.locator('dialog[open]')).to_contain_text(value, use_inner_text=True)
         if stage=='residual':
             contains('bukan selisih neto langsung','dialog')
             screenshot('PayoutTrace-Command-residual-evidence')
         p.keyboard.press('Escape');closed()
-        assert control.evaluate('e=>e===document.activeElement'), 'Flow focus not restored'
+        expect(control).to_be_focused()
     click('flow:residual');click('flowOrders:gap');closed()
     contains('1–10 dari 25');assert p.locator('nav [data-act="transactions"]').get_attribute('aria-current')=='page'
     click('orders')
@@ -98,13 +106,13 @@ def test_browser(browser):
     click('next')
     assert p.locator('tr[data-row]').count() == 2
     first=p.locator('tr[data-row] .order-link').first
-    first.focus();p.keyboard.press('Enter')
+    first.focus();expect(first).to_be_focused();first.press('Enter')
     contains('Jejak transaksi', 'dialog')
     contains('Pencairan masuk','dialog')
     screenshot('PayoutTrace-Command-transaction-detail')
     assert 'double_payout' in json.loads(download('single'))['flags']
     p.keyboard.press('Escape');closed()
-    assert first.evaluate('e=>e===document.activeElement'), 'Keyboard focus not restored'
+    expect(first).to_be_focused()
     click('refunds')
     click('card:cross')
     contains('1–10 dari 64')

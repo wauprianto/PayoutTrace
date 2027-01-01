@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.28.0.schema.json
+PackageIdentifier: Wauprianto.PayoutTrace.Preview
+PackageVersion: "0.2.0-alpha.1"
+InstallerType: portable
+Commands:
+  - payouttrace-studio-preview
+Installers:
+  - Architecture: x64
+    InstallerUrl: "https://github.com/wauprianto/PayoutTrace/releases/download/v0.2.0-alpha.1/PayoutTrace-0.2.0-alpha.1-windows-x64.exe"
+    InstallerSha256: "D874918B0DFA214452C6CA8B824B0FE2A7023630F7F2BD4F79011BB136CC1516"
+  - Architecture: arm64
+    InstallerUrl: "https://github.com/wauprianto/PayoutTrace/releases/download/v0.2.0-alpha.1/PayoutTrace-0.2.0-alpha.1-windows-arm64.exe"
+    InstallerSha256: "4607E1979FBC40764AF2D9743A8F3E73B0E9DB7D7F4E3BC3B4AE0BD640AAE74D"
+ManifestType: installer
+ManifestVersion: 1.28.0

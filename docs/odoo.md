@@ -31,7 +31,7 @@ Ensure the Odoo total matches the chosen gross basis, including taxes, shipping 
 
 ### 2. Odoo 19 Sales Export add-on (release candidate)
 
-The installable module source is in [addons/payouttrace_odoo](../addons/payouttrace_odoo). It is a local export integration, not a hosted marketplace connection. It requires the ability to install **custom Python add-ons** (for example a self-hosted Odoo 19 development instance); Odoo Online deployments that disallow custom Python modules are not supported. This candidate has not yet been installed in a live/disposable Odoo instance.
+The installable module source is in [addons/payouttrace_odoo](../addons/payouttrace_odoo). It is a local export integration, not a hosted marketplace connection. It requires the ability to install **custom Python add-ons** (for example a self-hosted Odoo 19 development instance); Odoo Online deployments that disallow custom Python modules are not supported. The released module was installed on a disposable local Odoo Community 19.0-20270101 / PostgreSQL 17.12 instance with synthetic records; no external seller instance was accessed.
 
 The module's `__manifest__.py` targets Odoo 19 and depends on `sale_management`. Keep the module directory name `payouttrace_odoo` inside a configured addons path. Use a **fresh disposable database**, enable Developer Mode, update the Apps list and install **PayoutTrace Sales Export**. Equivalently, a developer with Odoo 19 and PostgreSQL installed can run the following against a new database that is safe to discard:
 
@@ -59,15 +59,15 @@ For safety, at most 10,000 orders per generated export, no duplicate marketplace
 python -m unittest discover -s addons/payouttrace_odoo/tests_local -v
 ```
 
-Odoo framework TransactionCase tests in `addons/payouttrace_odoo/tests/` require an actual Odoo 19/PostgreSQL instance. They are included but not yet run. Before real use, verify clean installation, listed menu and download in a disposable instance, own-record export versus another sales user's restricted order, forbidden company access, wizard record isolation, exact CSV/JSON results against a known synthetic order, and safe uninstall. Test in the web client on both desktop and mobile; no runtime claims for other Odoo versions.
+Odoo framework TransactionCase tests in `addons/payouttrace_odoo/tests/` require an actual Odoo 19/PostgreSQL instance. On 1 January 2027, all three passed (0 failures, 0 errors) against release commit `ee68f0bbe32c75075660ef54a1c0764cf11617e5`. The local test checked non-Sales access denial, active-company authorization, restricted salesperson visibility and wizard ownership. Actual ORM and browser export of three authorized synthetic IDR orders (Rp205,000) matched the expected JSON and CSV exactly. The desktop Chromium JSON flow and desktop Chromium mobile-viewport CSV flow passed. This is not physical mobile device verification, Odoo 18 support, production upgrade evidence or proof of compatibility with real seller statements. Validate installation, upgrade, uninstall, ACLs and a known settlement separately before real use.
 
 #### Odoo Apps distribution checklist
 
 - [x] Odoo-19 versioned manifest, declared modules, copyable technical module folder, MIT license (manifest category `Other OSI approved licence`).
 - [x] English HTML description, original icon and **illustrative workflow cover** (not an Odoo screenshot). No external ads, telemetry, executable downloads, or lock-in.
 - [x] Local synthetic input/metadata tests and read-only security design.
-- [ ] Actual clean Odoo 19 install, framework tests, browser verification, and record-rule regression with synthetic data.
-- [ ] Capture real English screenshots from that synthetic installation; verify module metadata and create a release ZIP with `payouttrace_odoo/` at its root, excluding caches and local data.
+- [x] Actual local clean Odoo 19 install, three framework tests, browser verification and record-rule regression with synthetic data.
+- [ ] Review English screenshot evidence from the synthetic installation for store suitability; verify module metadata and ZIP structure, excluding caches and local data. Source ZIP is available on the reviewed GitHub pre-release.
 - [ ] Review [Odoo Apps Vendor Guidelines](https://apps.odoo.com/apps/vendor-guidelines) and [Odoo Apps FAQ](https://apps.odoo.com/apps/faq) again before submitting. The repository structure/branch and package version should match the vendor submission requirements.
 - [ ] Maintainer account, explicit submission approval and vendor review. Nothing is uploaded to Odoo Apps by this candidate.
 
@@ -85,15 +85,17 @@ The example requires a unique reference prefix for one shop, a numeric company I
 
 Each page is a separate read, not a single database snapshot. Reconcile against a stable export if concurrent changes are possible. UTC timestamps become dates in the requested reporting zone. Include boundary days as needed. Check the resulting orders.json, enrich planned fees and use it with the **Standard** profile and your own event files. No payment, invoice, bank or journal entry is created.
 
-The automated tests use a mock transport. Live server versions, access plans, custom fields and actual record rules require separate verification against a permitted test instance.
+Mock transport tests remain in the suite. Additional real local HTTPS JSON-2 validation against Odoo 19 passed: two paginated requests returned the three authorized synthetic orders (Rp205,000); invalid API key returned 401 and unauthorized company returned 403. This is not a connection to a hosted seller instance. Other live server versions, access plans, custom fields and record rules still require separate validation.
 
 ## Petunjuk Indonesia
 
 PayoutTrace tidak mengubah transaksi, pembayaran, buku besar atau stok di Odoo. Pilih salah satu cara:
 
 1. **Ekspor CSV manual:** gunakan kontrak kolom pada tabel. Pilih profil **Odoo** di PayoutTrace.
-2. **Add-on Odoo 19 (kandidat awal):** instal pada database uji yang mengizinkan modul Python kustom. Buka Sales → Orders → Export for PayoutTrace. Gunakan perusahaan aktif, marketplace, toko, awalan nomor pesanan yang unik, periode UTC, zona pelaporan dan format JSON/CSV. Setelah unduh pilih profil **Standar**. Hak akses dan aturan record Odoo yang sudah berlaku tidak diperluas. Tidak ada data kontak pelanggan yang diambil. Data file berada sementara pada wizard pribadi. Data pencairan, refund, serta biaya tetap harus disediakan terpisah. Pengujian lokal lulus, tetapi instalasi Odoo asli belum diuji dan belum dipublikasikan ke Odoo Apps.
+2. **Add-on Odoo 19 (kandidat awal):** instal pada database uji yang mengizinkan modul Python kustom. Buka Sales → Orders → Export for PayoutTrace. Gunakan perusahaan aktif, marketplace, toko, awalan nomor pesanan yang unik, periode UTC, zona pelaporan dan format JSON/CSV. Setelah unduh pilih profil **Standar**. Hak akses dan aturan record Odoo yang sudah berlaku tidak diperluas. Tidak ada data kontak pelanggan yang diambil. Data file berada sementara pada wizard pribadi. Data pencairan, refund, serta biaya tetap harus disediakan terpisah. Instalasi lokal Odoo 19/PostgreSQL asli pada database terisolasi dengan data sintetis lulus, termasuk tiga tes framework, aturan akses, ekspor JSON desktop dan CSV pada viewport mobile. Belum diuji pada perangkat mobile fisik, instalasi produksi penjual, atau versi Odoo lain; belum dipublikasikan ke Odoo Apps.
 3. **JSON-2 API:** opsional untuk Odoo 19 menggunakan akun berizin baca minimal dan kunci API yang tidak disebarkan. Konektor hanya membaca perusahaan dan awalan toko yang dipilih, memvalidasi ruang lingkup data, membatasi jumlah halaman/baris serta menolak duplikasi. Gunakan profil **Standar** untuk orders.json. Pilih ekspor offline bila API tidak tersedia; tidak perlu membeli paket hanya untuk PayoutTrace.
+
+Validasi JSON-2 lokal menggunakan HTTPS juga lulus: dua halaman memuat tiga pesanan sintetis yang diizinkan (Rp205.000), kunci salah ditolak 401, perusahaan tak berizin ditolak 403. Ini bukan sertifikasi konfigurasi penjual atau format marketplace.
 
 Untuk semua metode, gunakan nomor marketplace yang benar-benar cocok dengan mutasi; review dasar bruto, pajak, ongkir, diskon dan komponen biaya sesuai perjanjian toko. Gunakan data sintetis dahulu dan simpan data penjualan asli di lokasi privat. Jangan mengunggah laporan pelanggan atau kredensial ke issue publik.
 
