@@ -11,6 +11,10 @@ on:
         description: 'Type RELEASE followed by the exact tag (example: RELEASE v1.2.3)'
         required: true
         type: string
+      recover_npm_030_alpha1:
+        description: 'One-time npm-only recovery from reviewed CI run 53215878905; use RECOVER NPM v0.3.0-alpha.1'
+        type: boolean
+        default: false
       github_release:
         description: 'Publish GitHub Release and reviewed downloadable assets'
         type: boolean
@@ -38,6 +42,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   gate:
+    if: ${{ !inputs.recover_npm_030_alpha1 }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -188,7 +193,7 @@ jobs:
         run: |
           set -euo pipefail
           (cd release-dist && sha256sum -c SHA256SUMS.txt)
-          npm publish "release-dist/payouttrace-$VERSION.tgz" --access public --tag "$NPM_TAG" --provenance
+          npm publish "./release-dist/payouttrace-$VERSION.tgz" --access public --tag "$NPM_TAG" --provenance
 
   pypi:
     needs: [gate, build]
@@ -299,3 +304,66 @@ jobs:
           tags: ${{ vars.DOCKERHUB_USERNAME }}/payouttrace:${{ needs.gate.outputs.version }}
           provenance: true
           sbom: true
+
+  # A deliberately narrow recovery for the one failed npm job in release run 53215878905.
+  # The source tag and CI artifacts are immutable; no build, tag creation, or other
+  # registry publication is permitted here. Keep this in release.yml for the existing
+  # npm Trusted Publisher binding.
+  recover-npm-030-alpha1:
+    if: inputs.recover_npm_030_alpha1
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify exact authorized recovery and CI provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUESTED_TAG: ${{ inputs.tag }}
+          CONFIRMATION: ${{ inputs.confirmation }}
+          OTHER_PUBLICATIONS: ${{ inputs.github_release || inputs.npm || inputs.pypi || inputs.ghcr || inputs.dockerhub }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = 'wauprianto/PayoutTrace'
+          test "$GITHUB_REF" = 'refs/heads/main'
+          test "$REQUESTED_TAG" = 'v0.3.0-alpha.1'
+          test "$CONFIRMATION" = 'RECOVER NPM v0.3.0-alpha.1'
+          test "$OTHER_PUBLICATIONS" = 'false'
+          SOURCE_SHA=fd414ccca17cefaaf88c8d760ccce66301ece0e9
+          test "$(git rev-parse refs/tags/v0.3.0-alpha.1^{commit})" = "$SOURCE_SHA"
+          git merge-base --is-ancestor "$SOURCE_SHA" "$GITHUB_SHA"
+          # Require successful push CI for both immutable source and workflow revision.
+          for sha in "$SOURCE_SHA" "$GITHUB_SHA"; do
+            gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs" -f head_sha="$sha" -f branch=main -f event=push | jq -e --arg sha "$sha" 'any(.workflow_runs[]; .head_sha==$sha and .head_branch=="main" and .status=="completed" and .conclusion=="success")' >/dev/null
+          done
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/53215878905" | jq -e --arg sha "$SOURCE_SHA" '.head_sha==$sha and .head_branch=="main" and .event=="workflow_dispatch" and .path==".github/workflows/release.yml" and .status=="completed" and .conclusion=="failure"' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/53215878905/jobs" | jq -e 'any(.jobs[]; .name=="gate" and .conclusion=="success") and any(.jobs[]; .name=="build" and .conclusion=="success") and any(.jobs[]; .name=="npm" and .conclusion=="failure")' >/dev/null
+          # Fail closed if the new version exists or the registry is unavailable.
+          status="$(curl --silent --show-error --max-time 30 --output /dev/null --write-out '%{http_code}' 'https://registry.npmjs.org/payouttrace/0.3.0-alpha.1')"
+          test "$status" = '404'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.24.0'
+          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: PayoutTrace-release-assets
+          path: release-dist
+          run-id: 53215878905
+          github-token: ${{ github.token }}
+      - name: Verify and publish only original npm tarball
+        run: |
+          set -euo pipefail
+          (cd release-dist && sha256sum -c SHA256SUMS.txt)
+          echo 'a9c53445221943caed3e654fd76f6e8337e4c6d49ef0636cab9c27f57616b445  release-dist/payouttrace-0.3.0-alpha.1.tgz' | sha256sum -c
+          tar -xOf release-dist/payouttrace-0.3.0-alpha.1.tgz package/package.json | jq -e '.name=="payouttrace" and .version=="0.3.0-alpha.1"' >/dev/null
+          status="$(curl --silent --show-error --max-time 30 --output /dev/null --write-out '%{http_code}' 'https://registry.npmjs.org/payouttrace/0.3.0-alpha.1')"
+          test "$status" = '404'
+          npm publish "./release-dist/payouttrace-0.3.0-alpha.1.tgz" --access public --tag next --provenance
