@@ -51,3 +51,18 @@ Sources:
 - https://learn.microsoft.com/windows/package-manager/winget/install
 - https://learn.microsoft.com/windows/package-manager/winget/uninstall
 - https://github.com/microsoft/winget-pkgs/blob/master/doc/FirstContribution.md
+
+### Verified first native run and compatibility note
+
+Run 53155869667 on PR #2 recorded a full macOS ARM64 install, formula test,
+synthetic CLI and uninstall pass. Its strict audit only rejected an explicit
+version identical to the URL-scanned version, now removed. Intel strict audit
+also failed; the installation was cancelled before completion. WinGet x64
+runner v1.11.510 downloaded the correct unsigned binary, then returned the
+documented validation-warning HRESULT 0x8A150028 for the three correct 1.28.0
+schema URLs. No installation occurred in that run. Official WinGet was missing
+on Windows ARM64. The revised script tests the direct native launcher even
+when WinGet is absent, marks that install specifically BLOCKED, and only
+continues past the exact known header-warning on v1.11.510. This remains a
+warning, not clean supported-client/community validation. Any other warning,
+exit code or security block is fatal. Actual rerun results must be checked.

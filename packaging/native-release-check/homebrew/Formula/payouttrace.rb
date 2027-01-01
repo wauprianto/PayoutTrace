@@ -3,7 +3,6 @@ class Payouttrace < Formula
   desc "Offline marketplace payout reconciliation for IDR ledgers"
   homepage "https://github.com/wauprianto/PayoutTrace"
   url "https://github.com/wauprianto/PayoutTrace/releases/download/v0.2.0-alpha.1/payouttrace-0.2.0-alpha.1.tgz"
-  version "0.2.0-alpha.1"
   sha256 "ae19e21cece80ba582507fd0a4d5df7ca808233c410911680ad5772061796ab0"
   license "MIT"
 
