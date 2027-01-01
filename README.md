@@ -4,11 +4,11 @@
 
 **Find which orders explain a marketplace payout discrepancy.** PayoutTrace matches orders to settlement events, checks individual fees and follows refunds into later months. Run the offline HTML app, call a JavaScript library with TypeScript declarations, or process UTF-8 files from a terminal.
 
-No marketplace password, hosted database or runtime package required. This alpha release uses whole Indonesian rupiah (IDR). [GitHub release](https://github.com/wauprianto/PayoutTrace/releases/tag/v0.2.0-alpha.1) · [PyPI](https://pypi.org/project/payouttrace/0.2.0a1/) · [GHCR](https://github.com/wauprianto/PayoutTrace/pkgs/container/payouttrace). [Homebrew tap](https://github.com/wauprianto/homebrew-payouttrace) is also available (macOS ARM64 tested; Intel/Linux not yet verified). [npm](https://www.npmjs.com/package/payouttrace/v/0.2.0-alpha.1) is published and installs with `npm install payouttrace@next`. WinGet community listing remains pending.
+No marketplace password, hosted database or runtime package required. **Latest verified alpha: 0.3.0-alpha.1.** The core reconciliation engine uses whole Indonesian rupiah (IDR); the financial workspace also supports separate currency ledgers. [GitHub release](https://github.com/wauprianto/PayoutTrace/releases/tag/v0.3.0-alpha.1) · [PyPI](https://pypi.org/project/payouttrace/0.3.0a1/) · [GHCR](https://github.com/wauprianto/PayoutTrace/pkgs/container/payouttrace). [Homebrew tap](https://github.com/wauprianto/homebrew-payouttrace) is available for the previous 0.2.0-alpha.1 (macOS ARM64 tested; this alpha's formula has not been updated). [npm](https://www.npmjs.com/package/payouttrace/v/0.3.0-alpha.1) is published and installs with `npm install payouttrace@0.3.0-alpha.1` or `npm install payouttrace@next` (the npm `latest` tag still points to the previous alpha). WinGet community listing remains pending.
 
 ## Try it locally
 
-Download the offline `PayoutTrace.html` from the [GitHub release](https://github.com/wauprianto/PayoutTrace/releases/tag/v0.2.0-alpha.1) and verify it against SHA256SUMS.txt. For the published 0.2 alpha source build with Node.js 20+, run these commands from the extracted [tagged source archive](https://github.com/wauprianto/PayoutTrace/archive/refs/tags/v0.2.0-alpha.1.zip).
+Download the offline `PayoutTrace.html` from the [GitHub release](https://github.com/wauprianto/PayoutTrace/releases/tag/v0.3.0-alpha.1) and verify it against SHA256SUMS.txt. For the published 0.3 alpha source build with Node.js 20+, run these commands from the extracted [tagged source archive](https://github.com/wauprianto/PayoutTrace/archive/refs/tags/v0.3.0-alpha.1.zip).
 
 ```sh
 node scripts/build.js
@@ -66,7 +66,7 @@ The output directory must be new. It contains results.csv, orphans.csv, report.j
 The native Python SDK lives under `python/`. Install the pinned PyPI alpha in an isolated Python 3.10+ environment (no Node.js runtime needed for Python):
 
 ```sh
-python -m pip install payouttrace==0.2.0a1
+python -m pip install payouttrace==0.3.0a1
 python -m payouttrace demo --out demo-python
 python -m payouttrace verify --dir demo-python
 ```
@@ -77,13 +77,13 @@ normalized report/API v1 contract and synthetic reference cases. See
 for installation paths and the distinction between prepared and published
 artifacts.
 
-For the Homebrew CLI, run `brew install wauprianto/payouttrace/payouttrace`.
+For the previous 0.2 alpha Homebrew CLI, run `brew install wauprianto/payouttrace/payouttrace`.
 
 For a local-only Docker viewer (public GHCR AMD64/ARM64 image):
 
 ```sh
-docker pull ghcr.io/wauprianto/payouttrace:0.2.0-alpha.1
-docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/wauprianto/payouttrace:0.2.0-alpha.1
+docker pull ghcr.io/wauprianto/payouttrace:0.3.0-alpha.1
+docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/wauprianto/payouttrace:0.3.0-alpha.1
 ```
 
 Open http://127.0.0.1:8080. Do not expose the port publicly. Published image manifests and CI build passed; fresh public image runtime is not independently verified. Local Odoo 19/PostgreSQL installation, three framework tests and API ACL tests, desktop JSON and mobile-viewport CSV passed on synthetic data; this is not production accounting certification.
@@ -103,8 +103,8 @@ and manifest separately in protected storage.
 
 ERP teams, accounting vendors, sellers and omnichannel platforms can contribute anonymized format specifications, synthetic fixtures or [sponsor maintenance](https://github.com/sponsors/wauprianto). High-value work includes versioned report mappings and documented refund cases. See [contribution guidelines](CONTRIBUTING.md). Licensed under [MIT](LICENSE).
 
-### Unified Studio — 0.3.0-alpha.1 candidate
+### Unified Studio — 0.3.0-alpha.1
 
-The main source includes a unified light/dark offline workspace: **bank matching, scoped multi-store reporting, effective-dated fees, settlement tracking, local disputes, XLSX, SKU contribution, cash-flow forecasting, ERP import, separate currency ledgers and snapshots**, alongside marketplace adapters. Clone the current main source, then run the same build commands above to try these features (the tagged 0.2 source does not contain them). The pin and download links above still point to the verified 0.2 alpha, not this candidate.
+The main source includes a unified light/dark offline workspace: **bank matching, scoped multi-store reporting, effective-dated fees, settlement tracking, local disputes, XLSX, SKU contribution, cash-flow forecasting, ERP import, separate currency ledgers and snapshots**, alongside marketplace adapters. Download the verified offline HTML above or build the tagged 0.3 source. The previous alpha remains available.
 
-The new SDK modules are JavaScript/TypeScript only: `payouttrace/finance`, `payouttrace/analytics`, `payouttrace/exchange`. Python retains the existing IDR reconciliation API v1. See [release candidate notes](docs/releases/0.3.0-alpha.1.md), [financial workspace](docs/financial-workspace.md), [analytics](docs/analytics.md) and [Excel/ERP](docs/excel-erp.md). Actual marketplace reports and pilot acceptance remain unverified.
+The new SDK modules are JavaScript/TypeScript only: `payouttrace/finance`, `payouttrace/analytics`, `payouttrace/exchange`. Python retains the existing IDR reconciliation API v1. See [release notes](docs/releases/0.3.0-alpha.1.md), [financial workspace](docs/financial-workspace.md), [analytics](docs/analytics.md) and [Excel/ERP](docs/excel-erp.md). Actual marketplace reports and pilot acceptance remain unverified.

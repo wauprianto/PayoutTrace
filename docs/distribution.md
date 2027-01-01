@@ -1,20 +1,32 @@
 # Distribution / Distribusi
 
 PayoutTrace is an **offline, whole-IDR reconciliation engine and viewer**. This
-document describes the 0.2.0-alpha.1 / Python 0.2.0a1 **published alpha release**, not a stable or certified accounting product.
+document describes the current **0.3.0-alpha.1 / Python 0.3.0a1 published alpha** and preserves the previous alpha's historical verification. Neither is a stable or certified accounting product.
 The repository contains build and platform templates; those files are not
 evidence of a published package. Do not advertise a registry, DOI, marketplace
 addon, stable production claim, or signed Windows binary until that target has
 been approved and verified independently.
 
-## Verified release status (1 January 2027)
+## Current verified release (2 January 2027 WIB)
+
+| Channel | Verified status |
+| --- | --- |
+| GitHub | [v0.3.0-alpha.1](https://github.com/wauprianto/PayoutTrace/releases/tag/v0.3.0-alpha.1), source tag `fd414ccca17cefaaf88c8d760ccce66301ece0e9`, eight downloadable assets byte-verified against the CI build. |
+| npm | [0.3.0-alpha.1](https://www.npmjs.com/package/payouttrace/v/0.3.0-alpha.1) published with signed provenance via [Trusted Publishing recovery](https://github.com/wauprianto/PayoutTrace/actions/runs/53217515970), exact CI tarball, installed and verified. `next` is 0.3.0-alpha.1; `latest` remains 0.2.0-alpha.1, not stable. |
+| PyPI | [0.3.0a1](https://pypi.org/project/payouttrace/0.3.0a1/) wheel and sdist byte-identical to CI; fresh wheel installation and demo verified. |
+| GHCR | `ghcr.io/wauprianto/payouttrace:0.3.0-alpha.1`; anonymous AMD64/ARM64 manifest verified, fresh public runtime not independently tested. |
+| Homebrew / WinGet / Docker Hub / Odoo Apps / Zenodo | No new publication for 0.3 alpha; previous Homebrew tap remains 0.2 alpha. |
+
+Pin current installs: `npm install payouttrace@0.3.0-alpha.1`; `python -m pip install payouttrace==0.3.0a1`; `docker pull ghcr.io/wauprianto/payouttrace:0.3.0-alpha.1`. See the [current release evidence](releases/0.3.0-alpha.1.md). The remainder of this document preserves 0.2-alpha historical verification and examples; use the version-pinned 0.3 commands above for the new release.
+
+## Historical verified release status (1 January 2027)
 
 | Channel | Status and evidence |
 | --- | --- |
 | GitHub Release | [v0.2.0-alpha.1](https://github.com/wauprianto/PayoutTrace/releases/tag/v0.2.0-alpha.1), exact commit `ee68f0bbe32c75075660ef54a1c0764cf11617e5`, downloadable alpha artifacts and checksum manifest. |
 | PyPI | [0.2.0a1](https://pypi.org/project/payouttrace/0.2.0a1/) published; fresh install reproduced synthetic demo (12,450 orders, unexplained absolute residual IDR 3,750,000). 13 constituent wheel files and 33 constituent sdist files match the GitHub archives byte-for-byte; compressed archive hashes differ, so use the checksum for the actual asset downloaded. |
 | GHCR | [Public image package](https://github.com/wauprianto/PayoutTrace/pkgs/container/payouttrace), tag `0.2.0-alpha.1`; anonymous multi-architecture AMD64 and ARM64 manifests verified; release gate/build/publication CI passed. Fresh public image runtime was not independently tested. |
-| npm | Published [0.2.0-alpha.1](https://www.npmjs.com/package/payouttrace/v/0.2.0-alpha.1); clean registry install and demo verified. Public tarball SHA-256 equals GitHub asset. `next` points to the alpha; npm also assigns `latest` to the first published version. No stable release. npm Trusted Publishing is configured for `wauprianto/PayoutTrace`, `release.yml`, environment `npm` for future versions; the current release was published interactively. Do not republish the current release. |
+| npm | Published [0.2.0-alpha.1](https://www.npmjs.com/package/payouttrace/v/0.2.0-alpha.1); clean registry install and demo verified. Public tarball SHA-256 equals GitHub asset. At the time of the 0.2 release, `next` and `latest` pointed to that alpha. No stable release. npm Trusted Publishing is configured for `wauprianto/PayoutTrace`, `release.yml`, environment `npm` for future versions; the 0.2 release was published interactively. Do not republish it. |
 | WinGet | Candidate x64 install and uninstall passed in hosted Windows with a client schema-header warning; ARM64 direct executable passed but official client unavailable on runner. Direct x64 and ARM64 launcher tests passed on hosted runners (not physical devices). No winget-pkgs public listing yet. |
 | Homebrew | Public [owner tap](https://github.com/wauprianto/homebrew-payouttrace), exact formula audited, installed, tested and uninstalled on hosted macOS ARM64. Intel/Linux coverage pending. No Homebrew Core listing claimed. Install with `brew install wauprianto/payouttrace/payouttrace`. |
 | Odoo | [Local Odoo 19/PostgreSQL synthetic integration](odoo.md) passed clean install, three framework tests, API ACL and desktop JSON/mobile-viewport CSV. Odoo Apps submission and external production compatibility remain open. |
@@ -170,7 +182,7 @@ Homebrew or WinGet installed use the official validation procedure (see links).
 
 ## Ringkasan bahasa Indonesia
 
-Versi **alpha** telah terbit di GitHub Release, PyPI 0.2.0a1 dan GHCR publik 0.2.0-alpha.1. Registry npm 0.2.0-alpha.1 dan tap Homebrew juga terbit; Docker Hub, WinGet, Zenodo dan Odoo Apps belum diklaim terbit. Aplikasi HTML
+Catatan historis alpha 0.2: versi ini telah terbit di GitHub Release, PyPI 0.2.0a1 dan GHCR publik 0.2.0-alpha.1. Registry npm 0.2.0-alpha.1 dan tap Homebrew juga terbit; Docker Hub, WinGet, Zenodo dan Odoo Apps belum diklaim terbit. Aplikasi HTML
 bisa dipakai offline; Docker hanya menyajikan file HTML di mesin lokal,
 bukan tempat untuk data pelanggan atau web SaaS publik. Jalankan perintah
 Docker dengan binding `127.0.0.1`, jangan membuka port publik. Launcher

@@ -1,12 +1,12 @@
 # Changelog
 
-## 0.3.0-alpha.1 — release candidate (not yet published)
+## 0.3.0-alpha.1 — published alpha (2027-01-02 WIB)
 
 - Unified offline Studio with the same workspace in light and dark themes, responsive reconciliation table and receipt inspector.
 - Twelve essential and advanced capabilities: marketplace mappings, bank reconciliation, store scope, dated fee rules, settlement tracking, dispute notes, XLSX, SKU contribution, cash-flow forecasting, read-only ERP mapping, currency ledgers/FX views and workspace snapshots.
 - JavaScript/TypeScript adds finance, analytics and exchange subpaths; the Python SDK retains the existing IDR reconciliation API v1 (version alignment only).
 - Synthetic test evidence and privacy checks; no actual marketplace compatibility, bank connectivity, accounting certification or beta readiness claim.
-- Existing 0.2 alpha distribution remains available until separately verified publication of this candidate.
+- GitHub, npm next, PyPI and versioned GHCR published and verified. The previous 0.2 alpha remains available. See [release verification](docs/releases/0.3.0-alpha.1.md).
 
 ## 0.2.0-alpha.1 — published alpha (2027-01-01)
 
