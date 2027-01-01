@@ -1,0 +1,40 @@
+# Optional branch-only review. Never publishes, changes tags or calls a registry API.
+name: Verify current-client WinGet installation
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/native-distribution-verify.yml'
+      - 'packaging/native-release-check/**'
+permissions:
+  contents: read
+concurrency:
+  group: native-distribution-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  winget:
+    if: github.repository == 'wauprianto/PayoutTrace' && github.event.pull_request.head.repo.full_name == github.repository
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2025
+            architecture: x64
+          - os: windows-11-arm
+            architecture: arm64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Provision current signed Microsoft WinGet on the disposable runner
+        shell: powershell
+        env:
+          TARGET_ARCHITECTURE: ${{ matrix.architecture }}
+        run: ./packaging/native-release-check/bootstrap-winget.ps1
+      - name: Validate, install, integrity-test and uninstall actual WinGet manifest
+        shell: pwsh
+        env:
+          TARGET_ARCHITECTURE: ${{ matrix.architecture }}
+        run: ./packaging/native-release-check/verify-winget.ps1
