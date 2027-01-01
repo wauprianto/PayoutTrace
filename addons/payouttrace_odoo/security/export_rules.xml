@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Global ownership rule: Odoo 19 transient models use ordinary ACLs
+         and record rules. Never expose one user's export to another user. -->
+    <record id="rule_payouttrace_export_owner" model="ir.rule">
+        <field name="name">Own PayoutTrace export only</field>
+        <field name="model_id" ref="model_payouttrace_sales_export"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+</odoo>

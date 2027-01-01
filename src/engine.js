@@ -5,7 +5,7 @@ export const orderFields = Object.freeze(['market', 'shop', 'order_id', 'date', 
 export const eventFields = Object.freeze(['market', 'shop', 'order_id', 'date', 'event_id', 'kind', 'amount', ...components]);
 
 export function validDate(value) {
-  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith('0000-')) return false;
   const time = Date.parse(value + 'T00:00:00Z');
   return Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === value;
 }
@@ -15,8 +15,22 @@ function safe(n) {
   return n;
 }
 
+const SAFE_LIMIT = BigInt(Number.MAX_SAFE_INTEGER);
+function safeBig(n) {
+  if (n > SAFE_LIMIT || n < -SAFE_LIMIT) throw new RangeError('IDR overflow / jumlah di luar batas');
+  return Number(n);
+}
+
+// Signed totals may temporarily exceed the safe range even when their final
+// exact value does not. BigInt avoids rounding and input-order-dependent errors.
 function sum(values) {
-  return values.reduce((acc, n) => safe(acc + n), 0);
+  let total = 0, exact = null;
+  for (const n of values) {
+    if (exact !== null) exact += BigInt(n);
+    else if (Number.isSafeInteger(total + n)) total += n;
+    else exact = BigInt(total) + BigInt(n);
+  }
+  return exact === null ? total : safeBig(exact);
 }
 
 export function amount(value, signed = false) {
@@ -24,7 +38,7 @@ export function amount(value, signed = false) {
   if (!Number.isSafeInteger(value) || (!signed && value < 0)) {
     throw new Error('Expected whole IDR / harus rupiah bulat' + (signed ? '' : ' ≥ 0'));
   }
-  return value;
+  return value === 0 ? 0 : value;
 }
 
 function normalize(input, isOrder, i) {
@@ -32,7 +46,7 @@ function normalize(input, isOrder, i) {
     ? input.source.trim().slice(0, 250) : (isOrder ? 'orders' : 'events') + '#' + (i + 1);
   const row = {};
   try {
-    if (!input || typeof input !== 'object') throw new Error('invalid row');
+    if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('invalid row');
     if (input.currency !== undefined && input.currency !== 'IDR') throw new Error('IDR only');
     for (const field of isOrder ? orderFields : eventFields) {
       const value = input[field];
@@ -67,11 +81,11 @@ const orderKey = row => key(row, 'order_id');
 function unique(rows, isOrder, asOf, stats) {
   const map = new Map();
   const fields = isOrder ? orderFields : eventFields;
-  rows.forEach((raw, i) => {
-    const row = normalize(raw, isOrder, i);
+  for (let i = 0; i < rows.length; i++) {
+    const row = normalize(rows[i], isOrder, i);
     if (row.date > asOf) {
       stats[isOrder ? 'futureOrders' : 'futureEvents']++;
-      return;
+      continue;
     }
     const k = isOrder ? orderKey(row) : key(row, 'event_id');
     const prev = map.get(k);
@@ -82,7 +96,7 @@ function unique(rows, isOrder, asOf, stats) {
       stats.replays.push({ type: isOrder ? 'order' : 'event', market: row.market, shop: row.shop,
         order_id: row.order_id, event_id: row.event_id ?? null, original: prev.source, repeated: row.source });
     }
-  });
+  }
   return [...map.values()];
 }
 
@@ -106,13 +120,13 @@ function inspect(order, events, tolerance, feeTolerance) {
   const delta = safe(actual - expected);
   const pending = payouts.length === 0 && debits === 0 && expected > 0;
   // Do not infer a fee variance on an order without a settlement statement.
-  const residual = pending ? 0 : safe(delta + (payouts.length ? safe(chargedFees - plannedFees) : 0));
+  const residual = pending ? 0 : safeBig(BigInt(delta) + (payouts.length ? BigInt(chargedFees) - BigInt(plannedFees) : 0n));
   const crossPeriod = refunds.some(e => e.date.slice(0, 7) !== order.date.slice(0, 7));
   const feeReview = payouts.length > 0 && fees.some(f => Math.abs(f.delta) > feeTolerance);
   // Multiple valid instalments must not be mistaken for duplicate disbursements.
   const duplicate = payouts.filter(p => p.amount > 0).length > 1 &&
-    safe(credits - (order.gross - plannedFees)) > tolerance &&
-    safe(credits - (order.gross - chargedFees)) > tolerance;
+    BigInt(credits) - BigInt(order.gross) + BigInt(plannedFees) > BigInt(tolerance) &&
+    BigInt(credits) - BigInt(order.gross) + BigInt(chargedFees) > BigInt(tolerance);
   if (duplicate) flags.push('double_payout');
   if (refunded > order.gross) flags.push('excess_refund');
   if (events.some(e => e.date < order.date)) flags.push('early_event');
@@ -148,7 +162,9 @@ export function reconcile({ orders, events, asOf = '9999-12-31', tolerance = 0, 
     groups.delete(k);
     return inspect(order, related.sort(byDate), tolerance, feeTolerance);
   });
-  const orphans = [...groups.values()].flat().sort(byDate);
+  const orphans = [];
+  for (const group of groups.values()) for (const event of group) orphans.push(event);
+  orphans.sort(byDate);
   const count = flag => rows.filter(r => r.flags.includes(flag)).length;
   const total = field => sum(rows.map(r => r[field]));
   const summary = {

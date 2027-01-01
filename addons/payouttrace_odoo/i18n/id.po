@@ -1,0 +1,90 @@
+# Indonesian translation for PayoutTrace Sales Export.
+msgid ""
+msgstr ""
+"Project-Id-Version: PayoutTrace Odoo 19.0.0.2.0\n"
+"Language: id\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: payouttrace_odoo
+#: model:ir.actions.act_window,name:payouttrace_odoo.action_payouttrace_sales_export
+#: model_terms:ir.ui.view,arch_db:payouttrace_odoo.view_payouttrace_export_form
+msgid "PayoutTrace Sales Export"
+msgstr "Ekspor Penjualan PayoutTrace"
+
+#. module: payouttrace_odoo
+#: model:ir.ui.menu,name:payouttrace_odoo.menu_payouttrace_sales_export
+msgid "Export for PayoutTrace"
+msgstr "Ekspor untuk PayoutTrace"
+
+#. module: payouttrace_odoo
+#: model:ir.model.fields,field_description:payouttrace_odoo.field_payouttrace_sales_export__company_id
+msgid "Active company"
+msgstr "Perusahaan aktif"
+
+#. module: payouttrace_odoo
+#: model:ir.model.fields,field_description:payouttrace_odoo.field_payouttrace_sales_export__market
+msgid "Marketplace"
+msgstr "Marketplace"
+
+#. module: payouttrace_odoo
+#: model:ir.model.fields,field_description:payouttrace_odoo.field_payouttrace_sales_export__shop
+msgid "Shop"
+msgstr "Toko"
+
+#. module: payouttrace_odoo
+#: model:ir.model.fields,field_description:payouttrace_odoo.field_payouttrace_sales_export__prefix
+msgid "Marketplace reference prefix"
+msgstr "Awalan nomor pesanan marketplace"
+
+#. module: payouttrace_odoo
+#: model:ir.model.fields,help:payouttrace_odoo.field_payouttrace_sales_export__prefix
+msgid "Exact prefix unique to this shop in the selected company. No wildcard characters."
+msgstr "Awalan persis yang unik untuk toko ini di perusahaan terpilih. Tanpa karakter wildcard."
+
+#. module: payouttrace_odoo
+#: model:ir.model.fields,field_description:payouttrace_odoo.field_payouttrace_sales_export__date_from
+msgid "From (UTC)"
+msgstr "Mulai (UTC)"
+
+#. module: payouttrace_odoo
+#: model:ir.model.fields,field_description:payouttrace_odoo.field_payouttrace_sales_export__date_until
+msgid "Through (UTC)"
+msgstr "Hingga (UTC)"
+
+#. module: payouttrace_odoo
+#: model:ir.model.fields,field_description:payouttrace_odoo.field_payouttrace_sales_export__reporting_zone
+msgid "Reporting time zone"
+msgstr "Zona waktu laporan"
+
+#. module: payouttrace_odoo
+#: model:ir.model.fields,field_description:payouttrace_odoo.field_payouttrace_sales_export__export_format
+msgid "File format"
+msgstr "Format berkas"
+
+#. module: payouttrace_odoo
+#: model:ir.model.fields.selection,name:payouttrace_odoo.selection__payouttrace_sales_export__export_format__json
+msgid "JSON (recommended)"
+msgstr "JSON (disarankan)"
+
+#. module: payouttrace_odoo
+#: model:ir.model.fields,field_description:payouttrace_odoo.field_payouttrace_sales_export__export_file
+msgid "Download"
+msgstr "Unduh"
+
+#. module: payouttrace_odoo
+#: model:ir.model.fields,field_description:payouttrace_odoo.field_payouttrace_sales_export__export_count
+msgid "Orders exported"
+msgstr "Pesanan diekspor"
+
+#. module: payouttrace_odoo
+#: model_terms:ir.ui.view,arch_db:payouttrace_odoo.view_payouttrace_export_form
+msgid "Generate export"
+msgstr "Buat berkas ekspor"
+
+#. module: payouttrace_odoo
+#: model_terms:ir.ui.view,arch_db:payouttrace_odoo.view_payouttrace_export_form
+msgid "Close"
+msgstr "Tutup"

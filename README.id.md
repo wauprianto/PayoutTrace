@@ -1,8 +1,8 @@
 # PayoutTrace
 
-[English](README.md) · [Format dan plugin](docs/guide.md) · [Odoo](docs/odoo.md) · [Kontribusi](CONTRIBUTING.md)
+[English](README.md) · [Format dan plugin](docs/guide.md) · [Odoo](docs/odoo.md) · [Arsitektur](docs/architecture.md) · [Kontribusi](CONTRIBUTING.md)
 
-**Telusuri selisih pencairan hingga ke ID pesanan.** PayoutTrace mencocokkan pesanan dengan mutasi, memeriksa biaya satu per satu dan melacak refund yang baru muncul pada bulan berikutnya. Gunakan aplikasi HTML offline, pustaka JavaScript atau terminal. Versi 0.1.0 memakai rupiah bulat (IDR).
+**Telusuri selisih pencairan hingga ke ID pesanan.** PayoutTrace mencocokkan pesanan dengan mutasi, memeriksa biaya satu per satu dan melacak refund yang baru muncul pada bulan berikutnya. Gunakan aplikasi HTML offline, pustaka JavaScript atau terminal. Checkout ini merupakan kandidat 0.2.0-alpha.1 dengan nominal rupiah bulat (IDR), belum dirilis ke registry.
 
 ## Mulai di Windows
 
@@ -13,7 +13,7 @@ node scripts/build.js
 Start-Process .\dist\PayoutTrace.html
 ```
 
-Halaman awal memakai data simulasi. Klik kartu temuan, lalu klik satu pesanan untuk melihat rincian biaya dan ID mutasi. Tombol **ID** mengubah bahasa ke Inggris.
+Halaman awal memakai data simulasi. Command Center menelusuri nilai bruto, neto diharapkan, pencairan aktual, dan selisih absolut yang belum dijelaskan dari laporan aktif. Klik tahap untuk memeriksa penjelasannya, atau kartu temuan dan satu pesanan untuk melihat rincian biaya serta ID mutasi. Selisih neto berbeda dari residual absolut. Tombol **ID** mengubah bahasa ke Inggris.
 
 ### Coba dua periode
 
@@ -56,5 +56,18 @@ npm test
 ```
 
 Gunakan folder keluaran baru untuk setiap pemeriksaan. Opsi `--fail-on-findings` memberi kode keluar 2 untuk temuan. Kesalahan masukan memberi kode 1. Lihat [contoh JavaScript](README.md#use-it-in-an-application), [panduan plugin](docs/guide.md), dan [integrasi Odoo](docs/odoo.md).
+
+### Audit dan distribusi lintas platform
+
+SDK Python native tersedia di `python/`; kontrak rekonsiliasi yang sama diuji
+terhadap SDK JavaScript. Instal kandidat dari source dengan `python -m pip install ./python`
+dan coba `python -m payouttrace demo --out demo-python`. Baca [arsitektur](docs/architecture.md) dan
+[status distribusi](docs/distribution.md) untuk tahapan paket.
+
+CLI JavaScript dan Python menghasilkan `manifest.json` privat yang mencatat hash SHA-256 berkas
+masukan, konfigurasi dan hash keluaran. Jalankan
+`node bin/payouttrace.js verify --dir hasil-01` untuk memeriksa hash keluaran.
+Manifest bukan tanda tangan digital dan tidak menggantikan pemeriksaan
+pembukuan; simpan sumber asli dan manifest di lokasi terlindungi.
 
 Tim ERP, pengembang software akuntansi, seller, dan platform omnichannel bisa menyumbang contoh sintetis atau [mendukung pemeliharaan](https://github.com/sponsors/wauprianto). Jangan mengunggah data toko atau kredensial asli. Lisensi [MIT](LICENSE).

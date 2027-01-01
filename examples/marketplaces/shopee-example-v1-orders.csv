@@ -1,0 +1,4 @@
+seller_code,order_number,order_day,seller_gross_idr,est_admin_idr,est_service_idr,est_shipping_idr,est_other_idr
+Demo01,0004,2026-12-30,100000,3000,2000,0,0
+Demo01,0005,2026-12-30,50000,1000,0,0,0
+Demo01,0006,2026-12-30,55000,0,0,0,0

@@ -1,0 +1,4 @@
+Kanal;Toko;No Pesanan;Tanggal;No Mutasi;Jenis;Nominal;Admin;Layanan;Ongkir;Lainnya
+Pasar;Nusa;N-001;29/11/2026;P-01;Cair;100.000;3.000;2.000;0;0
+Pasar;Nusa;N-001;01/12/2026;R-01;Refund;20.000;0;0;0;0
+Pasar;Nusa;N-001;02/12/2026;D-01;Debit;20.000;0;0;0;0

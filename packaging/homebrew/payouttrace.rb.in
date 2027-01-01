@@ -1,0 +1,20 @@
+# Preview template: generated only after release assets verify against SHA256SUMS.txt.
+class Payouttrace < Formula
+  desc "Offline marketplace payout reconciliation for IDR ledgers"
+  homepage "https://github.com/wauprianto/PayoutTrace"
+  url "@TARBALL_URL@"
+  version "@VERSION@"
+  sha256 "@TARBALL_SHA256@"
+  license "MIT"
+
+  depends_on "node"
+
+  def install
+    system "npm", "install", *std_npm_args, "."
+    bin.install_symlink Dir["#{libexec}/bin/*"]
+  end
+
+  test do
+    assert_match "PayoutTrace", shell_output("#{bin}/payouttrace --help")
+  end
+end

@@ -1,4 +1,4 @@
-import { components, orderFields, eventFields, reconcile, readReport, resultsCSV, demoData, csv } from '../src/index.js';
+import { components, orderFields, eventFields, reconcile, readReport, resultsCSV, demoData, csv, profiles } from '../src/index.js';
 
 const $ = s => document.querySelector(s);
 const dialog = $('#modal');
@@ -16,7 +16,32 @@ const label = code => ({
   period: t('Lintas bulan','Cross-month'), same: t('Bulan sama','Same month')
 })[code] || code;
 const n = x => x.toLocaleString(t('id-ID','en-US'));
-const money = x => (x < 0 ? '−' : '') + 'Rp' + n(Math.abs(x));
+const money = x => (x < 0 ? '−' : '') + 'Rp' + n(x < 0 ? -x : x);
+const signedMoney = x => (x > 0 ? '+' : '') + money(x);
+const totalMoney = (values, field) => values.reduce((acc, value) => acc + BigInt(value[field]), 0n);
+const activeReportMeta = new WeakMap();
+const narrowScreen = matchMedia('(max-width:760px)');
+function syncMobileSortTargets(){
+  for(const button of document.querySelectorAll('.list thead button'))button.tabIndex=narrowScreen.matches?-1:0;
+}
+narrowScreen.addEventListener('change',syncMobileSortTargets);
+function metadata() {
+  if (activeReportMeta.has(report)) return activeReportMeta.get(report);
+  const groups = new Map(), codes = new Set();
+  let gaps=0, refundReview=0;
+  for (const row of report.rows) {
+    for (const code of row.flags) codes.add(code);
+    if (Math.abs(row.residual)>report.tolerance) gaps++;
+    if(row.refunded && row.flags.length) refundReview++;
+    if (!groups.has(row.market)) groups.set(row.market,{market:row.market,orders:0,review:0,gap:0n,pending:0n});
+    const group=groups.get(row.market);
+    group.orders++; group.review+=Number(row.flags.length>0);
+    if(Math.abs(row.residual)>report.tolerance) group.gap+=BigInt(Math.abs(row.residual));
+    if(row.flags.includes('unpaid')) group.pending+=BigInt(row.expected);
+  }
+  const result={gaps,refundReview,codes:[...codes].sort(),groups:[...groups.values()].sort((a,b)=>b.orders-a.orders||compare(a.market,b.market))};
+  activeReportMeta.set(report,result); return result;
+}
 const day = date => new Intl.DateTimeFormat(t('id-ID','en-GB'), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(date));
 const icons = {
   shield:'M12 2 4 5v6q0 7 8 11 8-4 8-11V5Z M8 12l3 3 5-6',
@@ -40,12 +65,12 @@ const icon = (name, size = 18) => `<svg aria-hidden="true" width="${size}" heigh
 const logo = '<svg width="34" height="34" viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="11" fill="#007965"/><path d="M10 26V10h12a5 5 0 0 1 0 10h-6" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="m15 24 3 3 9-10" stroke="#84F3CB" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const waves = '<svg class="waves" viewBox="0 0 250 170" preserveAspectRatio="none" fill="none" aria-hidden="true">' +
   Array.from({length: 27}, (_,i) => `<path d="M-20 ${180 + i} C 105 ${89+i*4} 124 ${239-i*6} 180 ${95+i*3} S 250 ${67-i*4} 280 ${11+i*2}" stroke="#7ceec1" stroke-width=".75" opacity="${.26 + i/46}"/>`).join('') + '</svg>';
-const status = code => `<span class="status ${code}">${label(code)}</span>`;
+const status = code => `<span class="status ${esc(code)}">${esc(label(code))}</span>`;
 const line = (key, value, cls = '') => `<div class="spread line ${cls}"><span class="muted">${key}</span><b>${value}</b></div>`;
-const btn = (act, content, cls = 'btn') => `<button type="button" class="${cls}" data-act="${act}">${content}</button>`;
-const fmtSelect = (id, title, values, chosen) => `<span class="select"><select id="${id}" aria-label="${title}">${values.map(([k,v])=>`<option value="${esc(k)}" ${chosen===k?'selected':''}>${esc(v)}</option>`).join('')}</select>${icon('down',15)}</span>`;
+const btn = (act, content, cls = 'btn', attrs='') => `<button type="button" class="${cls}" data-act="${esc(act)}" ${attrs}>${content}</button>`;
+const fmtSelect = (id, title, values, chosen) => `<span class="select"><select id="${esc(id)}" aria-label="${esc(title)}">${values.map(([k,v])=>`<option value="${esc(k)}" ${chosen===k?'selected':''}>${esc(v)}</option>`).join('')}</select>${icon('down',15)}</span>`;
 
-let data = demoData(), report, simulated = true, view = 'orders', filtered = [], page = 0;
+let data = demoData(), report, simulated = true, view = 'orders', filtered = [], page = 0, dataBytes=0;
 let tab = 'review', query = '', market = '', flag = '', sortField = 'date', descending = true;
 const pageSize = 10;
 function resetFilters(next = 'all') {
@@ -53,7 +78,7 @@ function resetFilters(next = 'all') {
 }
 function navigate(next) {
   view = next;
-  resetFilters(view === 'orders' && report.summary.orders !== report.summary.matched ? 'review' : 'all');
+  resetFilters(['orders','transactions'].includes(view) && report.summary.orders !== report.summary.matched ? 'review' : 'all');
   render();
 }
 function notice() {
@@ -63,9 +88,9 @@ function notice() {
 }
 function cards() {
   const s = report.summary;
-  const count = report.rows.filter(r => Math.abs(r.residual)>report.tolerance).length;
+  const count = metadata().gaps;
   const card = (key, title, value, caption, symbol, tone, dark = false) =>
-    `<button data-act="card:${key}" class="card ${dark?'dark':''} ${flag===key?'selected':''}">
+    `<button type="button" aria-pressed="${flag===key}" data-act="card:${key}" class="card ${dark?'dark':''} ${flag===key?'selected':''}">
     ${dark?waves:''}<span class="flex caption"><span class="square ${tone}">${icon(symbol,19)}</span>${title}<span class="arrow">${icon('arrow',16)}</span></span>
     <strong>${value}</strong><small>${caption}</small></button>`;
   const orderCount = v => n(v) + t(' pesanan',' orders');
@@ -73,7 +98,7 @@ function cards() {
     card('refunded',t('Total refund','Total refunds'),money(s.refunded),orderCount(s.refunds),'refund','',true),
     card('cross',t('Lintas bulan','Cross-month'),n(s.crossPeriod),t('Bulan refund berbeda','Different refund month'),'calendar','blue'),
     card('same',t('Bulan sama','Same month'),n(s.refunds-s.crossPeriod),t('Sesuai bulan pesanan','Within order month'),'time','green'),
-    card('refundReview',t('Perlu diperiksa','Needs review'),n(report.rows.filter(r=>r.refunded && r.flags.length).length),t('Pesanan dengan refund','Orders with refunds'),'fee','gold')
+    card('refundReview',t('Perlu diperiksa','Needs review'),n(metadata().refundReview),t('Pesanan dengan refund','Orders with refunds'),'fee','gold')
   ].join('') : [
     card('gap',t('Selisih belum terjelaskan','Unexplained difference'),money(s.unexplained),orderCount(count)+t(' berselisih',' with a gap'),'balance','',true),
     card('unpaid',t('Belum cair','Unpaid'),n(s.unpaid),money(s.outstanding)+t(' tertunda',' pending'),'time','gold'),
@@ -85,12 +110,13 @@ function auditView() {
   const { summary:s, audit:a, orphans, rows } = report;
   const fees = components.map((name,i) => {
     const settled = rows.filter(r => r.events.some(e=>e.kind==='payout'));
-    const total = key => sum(settled.map(r=>r.fees[i][key]));
+    const total = key => totalMoney(settled.map(r=>r.fees[i]),key);
     return `<tr><td>${label(name)}</td><td class="num">${money(total('expected'))}</td><td class="num">${money(total('charged'))}</td><td class="num">${money(total('delta'))}</td></tr>`;
   }).join('');
   function auditTable(title, values, columns) {
+    const labels={market:t('Marketplace','Marketplace'),shop:t('Toko','Store'),order_id:t('ID pesanan','Order ID'),date:t('Tanggal','Date'),event_id:t('ID mutasi','Event ID'),kind:t('Jenis','Type'),amount:t('Nominal IDR','Amount IDR'),source:t('Sumber','Source'),type:t('Jenis','Type'),original:t('Sumber asli','Original source'),repeated:t('Sumber ulang','Repeated source')};
     return `<section class="panel tile"><h2>${title} <span class="counter">${n(values.length)}</span></h2>
-      ${values.length ? `<div class="scroll"><table><thead><tr>${columns.map(k=>'<th>'+k+'</th>').join('')}</tr></thead><tbody>
+      ${values.length ? `<div class="scroll"><table><thead><tr>${columns.map(k=>'<th scope="col">'+esc(labels[k]||k)+'</th>').join('')}</tr></thead><tbody>
       ${values.slice(0,100).map(row=>'<tr>'+columns.map(k=>'<td>'+esc(row[k])+'</td>').join('')+'</tr>').join('')}
       </tbody></table></div>${values.length>100?t('100 pertama. Ekspor JSON untuk semua baris.','First 100. Export JSON for all rows.'):''}` : '<span class="muted">'+t('Tidak ada temuan.','No findings.')+'</span>'}</section>`;
   }
@@ -98,12 +124,14 @@ function auditView() {
     ${line(t('Nilai bruto','Gross'), money(s.gross))}${line('Refund',money(s.refunded))}
     ${line(t('Neto diharapkan','Expected net'),money(s.expected))}
     ${line(t('Neto diterima','Received net'),money(s.actual))}
-    ${line(t('Selisih neto termasuk yang belum cair','Net variance including unpaid orders'),money(s.delta),'total')}</section>
+    ${line(t('Selisih neto termasuk yang belum cair','Net variance including unpaid orders'),signedMoney(s.delta),'total')}
+    ${line(t('Belum cair (saldo tertunda)','Unpaid (outstanding)'),money(s.outstanding))}${line(t('Sisa belum terjelaskan (absolut)','Unexplained residual (absolute)'),money(s.unexplained))}</section>
     <section class="panel tile"><h2>${t('Cakupan laporan','Report scope')}</h2>
     ${line(t('Pesanan unik','Unique orders'),n(s.orders))}${line(t('Pesanan setelah batas tanggal','Later orders'),n(a.futureOrders))}
     ${line(t('Mutasi setelah batas tanggal','Later events'),n(a.futureEvents))}
     ${line(t('Toleransi selisih','Variance tolerance'),money(report.tolerance))}
     ${line(t('Toleransi per komponen biaya','Tolerance per fee'),money(report.feeTolerance))}
+    ${line(t('Baris berulang','Replayed rows'),n(s.replayedRows))}${line(t('Mutasi tanpa pesanan','Unlinked events'),n(s.orphanEvents))}
     ${btn('settings',t('Ubah pengaturan','Edit settings'),'link')}</section></div>
     <section class="panel tile"><h2>${t('Biaya pesanan dengan pencairan','Fees for orders with payouts')}</h2>
     <div class="scroll"><table><thead><tr><th>${t('Komponen','Component')}</th><th class="num">${t('Acuan','Expected')}</th><th class="num">${t('Aktual','Actual')}</th><th class="num">${t('Selisih','Variance')}</th></tr></thead><tbody>${fees}</tbody></table></div></section>
@@ -111,37 +139,109 @@ function auditView() {
     ${auditTable(t('Impor berulang · dihitung sekali','Replayed records · counted once'),a.replays,['type','market','shop','order_id','event_id','original','repeated'])}`;
 }
 
+function compactMoney(value) {
+  const abs=Math.abs(value), sign=value<0?'−':'', units=[ [1e12,t('triliun','trillion')], [1e9,t('miliar','billion')], [1e6,t('juta','million')] ];
+  const scaled=units.find(([unit])=>abs>=unit);
+  return scaled?`${sign}Rp${(abs/scaled[0]).toLocaleString(t('id-ID','en-US'),{maximumFractionDigits:3})} ${scaled[1]}`:money(value);
+}
+function fundsFlow() {
+  const s=report.summary, m=metadata();
+  const step=(index,key,title,value,description,caption,highlight=false)=>`<button type="button" data-act="flow:${key}" class="flow-step ${highlight?'flow-alert':''}" aria-haspopup="dialog" aria-label="${esc(title+' · '+money(value)+' · '+t('Lihat bukti','View evidence'))}"><span class="step-label"><span class="step-num">${index}</span><span>${title}</span>${icon('arrow',14)}</span><strong class="step-value">${highlight?money(value):compactMoney(value)}</strong><span class="step-description">${description}</span><span class="step-exact">${caption}</span></button>`;
+  const connector='<div class="flow-arrow" aria-hidden="true"><svg width="24" height="18" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h17m-6-5 6 5-6 5"/></svg></div>';
+  return `<section class="flow-panel" aria-label="${t('Alur jejak dana','Funds reconciliation flow')}"><div class="flow-head spread"><div><h2>${t('Jejak dana','Funds trail')} · ${n(s.orders)} ${t('pesanan','orders')}</h2><p>${t('Klik tahap untuk meninjau komponen dan bukti.','Select a stage to inspect components and evidence.')}</p></div><span>${t('Tahap pemeriksaan','Review stages')} &nbsp;·&nbsp; IDR</span></div>
+    <div class="flow-line">
+    ${step('01','gross',t('Nilai pesanan','Order value'),s.gross,t('Bruto','Gross')+' '+money(s.gross),n(s.orders)+' '+t('pesanan','orders'))}${connector}
+    ${step('02','expected',t('Setelah potongan & refund','After fees & refunds'),s.expected,t('Neto diharapkan','Expected net'),money(s.expected))}${connector}
+    ${step('03','actual',t('Pencairan diterima','Received payouts'),s.actual,t('Neto aktual','Actual net'),money(s.actual))}${connector}
+    ${step('04','residual',t('Investigasi residual','Residual investigation'),s.unexplained,n(m.gaps)+' '+t('pesanan berselisih','orders with a gap'),t('Residual absolut, bukan selisih neto','Absolute residual, not net variance'),true)}
+    </div><div class="flow-note spread"><span>${t('Selisih neto aktual − ekspektasi','Net variance actual − expected')}: <b>${signedMoney(s.delta)}</b></span><span>${t('Belum cair','Outstanding')}: <b>${money(s.outstanding)}</b> &nbsp;·&nbsp; Refund <b>${money(s.refunded)}</b></span></div></section>`;
+}
+function flowDetail(which){
+  const s=report.summary, m=metadata(), rows=report.rows;
+  const terms=(key,val,cls='')=>line(key,money(val),cls);
+  const go=(flag,labelText)=>btn('flowOrders:'+flag,labelText+' '+icon('arrow',15),'btn primary');
+  const badge=`<span class="scope-badge">${n(s.orders)} ${t('pesanan dalam cakupan','orders in scope')} · IDR</span>`;
+  const titles={gross:t('01 · Nilai pesanan','01 · Order value'),expected:t('02 · Neto diharapkan','02 · Expected net'),actual:t('03 · Pencairan diterima','03 · Received payouts'),residual:t('04 · Investigasi residual','04 · Residual investigation')};
+  let body='';
+  if(which==='gross'){
+    const groups=new Map();
+    for(const row of rows)groups.set(row.market,(groups.get(row.market)||0n)+BigInt(row.gross));
+    body=`${badge}<div class="flow-detail-amount">${money(s.gross)}<small>${t('Total bruto','Total gross')}</small></div><p class="info">${t('Menjumlahkan nilai bruto pesanan unik yang berada dalam batas tanggal laporan. Pesanan di luar cakupan dan baris yang terulang tidak dihitung ulang.','Sum of gross values of unique orders within the report cutoff. Later orders and repeated rows are not counted twice.')}</p>${line(t('Pesanan setelah batas tanggal','Later orders'),n(report.audit.futureOrders))}<h3>${t('Bruto per marketplace','Gross by marketplace')}</h3>${[...groups.entries()].sort((a,b)=>compare(a[0],b[0])).slice(0,100).map(([name,val])=>terms(esc(name),val)).join('')}${groups.size>100?`<p class="micro">${t('100 kanal pertama. Ekspor JSON untuk semua pesanan.','First 100 channels. Export JSON for all orders.')}</p>`:''}${go('all',t('Lihat semua pesanan','View all orders'))}`;
+  } else if(which==='expected'){
+    body=`${badge}<div class="flow-detail-amount">${money(s.expected)}<small>${t('Neto yang diharapkan','Expected net')}</small></div><p class="info">${t('Neto diharapkan = bruto − potongan acuan − refund. Refund mengurangi hak penjual; debit kas aktual dihitung terpisah.','Expected net = gross − planned fees − refunds. Refunds reduce seller entitlement; actual cash debits are counted separately.')}</p>${terms(t('Nilai bruto','Gross'),s.gross)}${terms(t('Potongan acuan','Planned fees'),totalMoney(rows,'plannedFees'))}${terms('Refund',s.refunded)}${terms(t('Neto diharapkan','Expected net'),s.expected,'total')}${go('fee_review',t('Tinjau perbedaan biaya','Review fee discrepancies'))}${btn('audit',t('Lihat audit data','View data audit'))}`;
+  } else if(which==='actual'){
+    body=`${badge}<div class="flow-detail-amount">${money(s.actual)}<small>${t('Neto aktual diterima','Actual net received')}</small></div><p class="info">${t('Neto aktual = pencairan masuk − debit keluar. Refund yang dicatat sebagai kewajiban tidak otomatis menjadi debit kas. Mutasi tanpa pesanan dikeluarkan dari total ini.','Actual net = payout credits − cash debits. A refund recorded as an entitlement adjustment is not automatically a cash debit. Unlinked events are excluded.')}</p>${terms(t('Pencairan masuk','Payout credits'),totalMoney(rows,'credits'))}${terms(t('Debit keluar','Cash debits'),totalMoney(rows,'debits'))}${terms(t('Neto aktual','Actual net'),s.actual,'total')}${terms(t('Belum cair (saldo tertunda)','Unpaid (outstanding)'),s.outstanding)}${line(t('Mutasi tanpa pesanan','Unlinked events'),n(s.orphanEvents))}${go('unpaid',t('Lihat pesanan belum cair','View unpaid orders'))}${btn('audit',t('Lihat audit data','View data audit'))}`;
+  } else if(which==='residual'){
+    body=`${badge}<div class="flow-detail-amount alert-amount">${money(s.unexplained)}<small>${t('Residual absolut di luar toleransi','Absolute residual outside tolerance')}</small></div><p class="info">${t('Ini bukan selisih neto langsung atau estimasi kerugian. Residual menjumlahkan besaran absolut per pesanan setelah koreksi perbedaan biaya yang tercatat dan pengecualian saldo yang masih tertunda. Periksa bukti transaksi sebelum menyimpulkan.','This is not a simple net variance or an estimate of losses. Residual sums absolute order-level differences after accounting for recorded fee differences and excluding outstanding balances. Review evidence before concluding.')}</p>${terms(t('Selisih neto aktual − ekspektasi','Net variance actual − expected'),s.delta)}${terms(t('Saldo tertunda yang dikecualikan','Outstanding balances excluded'),s.outstanding)}${terms(t('Toleransi residual per pesanan','Residual tolerance per order'),report.tolerance)}${line(t('Pesanan di luar toleransi','Orders outside tolerance'),n(m.gaps))}${terms(t('Residual absolut','Absolute residual'),s.unexplained,'total')}${go('gap',t('Investigasi pesanan berselisih','Investigate orders with a gap'))}${btn('audit',t('Lihat audit data','View data audit'))}`;
+  } else return;
+  openModal(titles[which],body,true);
+}
+function overview() {
+  const s=report.summary, m=metadata(), groups=m.groups.slice(0,6), divisor=s.orders||1;
+  const maxGap=groups.reduce((max,g)=>g.gap>max?g.gap:max,0n);
+  const percentage=number=>{
+    const value=100*number/divisor,fmt=v=>v.toLocaleString(t('id-ID','en-US'),{maximumFractionDigits:1})+'%';
+    return value>0&&value<.1?'<'+fmt(.1):value>99.9&&value<100?'>'+fmt(99.9):fmt(value);
+  };
+  const coverage=s.orders-m.groups.reduce((acc,g)=>acc+g.review,0);
+  const priority=(key,title,val,description)=>`<button type="button" class="priority-item ${flag===key?'selected':''}" data-act="card:${key}" aria-pressed="${flag===key}" title="${esc(description)}"><span>${title}</span><strong>${n(val)}</strong><small>${description}</small></button>`;
+  return `<section class="command-overview" aria-label="${t('Ringkasan cakupan','Coverage overview')}">
+    <div class="panel overview-summary"><h2>${t('Prioritas investigasi','Investigation priorities')}</h2>
+    <div class="priority-grid">${priority('unpaid',t('Belum cair','Unpaid'),s.unpaid,money(s.outstanding))}${priority('fee_review',t('Cek potongan','Review fees'),s.feeReview,t('Di luar toleransi','Outside tolerance'))}${priority('double_payout',t('Indikasi ganda','Possible duplicate'),s.doublePayout,t('Periksa bukti','Review evidence'))}</div>
+    <div class="coverage-track" aria-hidden="true"><span style="width:${100*coverage/divisor}%"></span></div>
+    <div class="coverage-caption"><span><b>${s.orders?esc(percentage(coverage)):'—'}</b> ${t('pesanan sesuai','orders matched')}</span><span><b>${n(s.orders-coverage)}</b> ${t('perlu diperiksa','needs review')}</span></div>
+    <small>${t('Temuan dapat tumpang tindih. Residual mengecualikan saldo tertunda.','Findings may overlap. Residual excludes outstanding balances.')}</small></div>
+    <div class="panel overview-channels"><div class="spread channel-title"><h2>${t('Residual absolut per kanal','Absolute residual by channel')}</h2>${btn('audit',t('Lihat audit','View audit'),'link')}</div>
+    ${groups.length?`<div class="channel-grid">${groups.map(g=>`<div class="channel-summary"><div class="channel-name"><strong>${esc(g.market)}</strong><small>${n(g.review)} ${t('pesanan perlu diperiksa','orders to review')}</small></div><div class="channel-track" aria-hidden="true"><span style="width:${maxGap?100*Number(g.gap)/Number(maxGap):0}%"></span></div><b class="channel-value">${money(g.gap)}</b></div>`).join('')}</div>`:`<p class="muted">${t('Belum ada data dalam cakupan.','No data in scope.')}</p>`}
+    <small>${t('Batang relatif terhadap kanal dengan residual absolut terbesar.','Bars are relative to the channel with the largest absolute residual.')}${m.groups.length>6?' '+t('6 kanal terbesar berdasarkan jumlah pesanan.','Top six channels by order count.'):''}</small></div></section>`;
+}
+function mobileSortOptions(refunds){
+  const asc=t('naik','ascending'), desc=t('turun','descending');
+  const fields=[['date',t('Tanggal','Date')],['order_id',t('ID pesanan','Order ID')],['market','Marketplace'],['expected',t('Neto diharapkan','Expected net')],['actual',t('Neto diterima','Received net')],...(refunds?[['refunded','Refund'],['crossPeriod',t('Periode','Period')]]:[['delta',t('Selisih neto','Net variance')],['residual',t('Sisa selisih','Residual')],['status','Status']])];
+  return fields.flatMap(([key,name])=>[ [key+':desc',`${name} · ${desc}`],[key+':asc',`${name} · ${asc}`] ]);
+}
+
 function render() {
+  const activeAct=document.activeElement?.dataset?.act;
+  const activeInDialog=dialog.contains(document.activeElement);
+  const activeNav=document.activeElement?.closest('nav');
   document.documentElement.lang = lang;
-  const orderView = view === 'orders', refunds = view === 'refunds';
-  const title = orderView ? t('Rekonsiliasi dana','Payout reconciliation') : refunds ? t('Pelacakan refund','Refund tracking') : t('Audit data','Data audit');
+  const orderView = view === 'orders', transactions=view==='transactions', refunds = view === 'refunds';
+  const title = orderView ? 'Payout Reconciliation Command Center' : transactions ? t('Jejak transaksi','Transaction ledger') : refunds ? t('Pelacakan refund','Refund tracking') : t('Audit data','Data audit');
   document.title = 'PayoutTrace · ' + title;
-  $('#header').innerHTML = `<div class="wrap">${btn('orders',logo+'PayoutTrace','brand')}
-    <nav>${[['orders',t('Rekonsiliasi','Reconciliation')],['refunds','Refund'],['audit',t('Audit data','Data audit')]].map(([k,v]) => btn(k,v,k===view?'on':'')).join('')}</nav>
-    <div class="group"><span class="indicator">${icon('shield',17)}<span>${t('Mode offline','Offline mode')}</span></span>
-    ${btn('language',icon('globe',16)+lang.toUpperCase(),'link')}
+  $('#header').innerHTML = `<a class="skip-link" href="#app">${t('Langsung ke konten','Skip to content')}</a><div class="wrap">${btn('orders',logo+'<span class="brand-type"><strong>PayoutTrace</strong><small>COMMAND CENTER</small></span>','brand','aria-label="PayoutTrace"')}
+    <nav aria-label="${t('Navigasi utama','Main navigation')}">${[['orders',t('Alur Rekonsiliasi','Reconciliation Flow')],['transactions',t('Transaksi','Transactions')],['refunds','Refund'],['audit',t('Audit data','Data audit')]].map(([k,v]) => btn(k,v,k===view?'on':'',k===view?'aria-current="page"':'')).join('')}</nav>
+    <div class="group"><span class="indicator" title="${t('Diproses lokal, tanpa pengiriman data','Processed locally, no data transmitted')}">${icon('shield',17)}<span>${t('Mode lokal','Local mode')}</span></span>
+    ${btn('language',icon('globe',16)+lang.toUpperCase(),'link',`aria-label="${t('Switch to English','Beralih ke Bahasa Indonesia')}"`)}
     <button data-act="help" class="icon" aria-label="${t('Panduan','Help')}" title="${t('Panduan','Help')}">${icon('help',21)}</button></div></div>`;
   const base = report.rows.filter(r=>!refunds || r.refunded);
   const matches = base.filter(r=>!r.flags.length).length;
   const markets = [...new Set(base.map(r=>r.market))].sort();
   const tabs = [['all',t('Semua','All'),base.length],['review',t('Perlu diperiksa','Needs review'),base.length-matches],['matched',t('Sesuai','Matched'),matches]];
-  const cutoff = report.asOf === '9999-12-31' ? t('Semua tanggal','All dates') : t('Hingga ','Through ')+day(report.asOf);
-  $('#app').innerHTML = `<section class="hero spread"><div>
-    <div class="flex"><h1>${title}</h1><span class="badge">${simulated?t('Simulasi','Demo'):t('Data lokal','Local data')}</span></div>
-    <div class="sub flex">${n(base.length)} ${t('pesanan','orders')} <span class="market-count">· &nbsp; ${n(markets.length)} marketplace</span> <span>·</span>
-    ${btn('settings',cutoff+icon('down',14),'link')}</div></div>
-    <div class="flex actions">${btn('import',icon('upload')+t('Impor data','Import data'))}${btn('export',icon('download')+t('Ekspor','Export')+icon('down',15),'btn primary')}</div></section>
-    ${notice()}${view==='audit'?auditView():cards()+`<section class="panel"><div class="toolbar spread">
-      <div class="tabs">${tabs.map(([k,v,c])=>btn('tab:'+k,v+' <span>'+n(c)+'</span>',tab===k&&!flag?'on':'')).join('')}</div>
+  const cutoff = report.asOf === '9999-12-31' ? t('Semua tanggal','All dates') : day(report.asOf);
+  $('#app').innerHTML = `<section class="hero spread"><div class="hero-copy">
+    <div class="studio-kicker"><span class="studio-marker"></span>${simulated?t('DEMO SINTETIS','SYNTHETIC DEMO'):t('DATA LOKAL','LOCAL DATA')} · ${n(base.length)} ${t('pesanan','orders')} <span class="market-count">· ${n(markets.length)} marketplace</span></div>
+    <h1>${title}</h1>
+    <p class="hero-description">${orderView?t('Telusuri aliran finansial dari pesanan hingga selisih yang perlu diinvestigasi.','Trace the financial flow from orders to differences requiring investigation.'):transactions?t('Periksa setiap transaksi, bukti mutasi, dan selisih setelah koreksi biaya.','Inspect each transaction, settlement evidence, and fee-adjusted residual.'):refunds?t('Telusuri refund dari periode asal hingga mutasi terkait.','Trace refunds from their original period to related settlements.'):t('Periksa cakupan data, potongan, dan mutasi yang tidak dapat dicocokkan.','Inspect data coverage, fees, and events that cannot be matched.')}</p></div>
+    <div class="flex actions">${btn('settings',cutoff+icon('down',14),'btn','aria-label="'+t('Atur batas tanggal dan toleransi','Set cutoff and tolerances')+'"')}${btn('import',icon('upload')+t('Impor data','Import data'))}${btn('export',t('Ekspor laporan','Export report')+icon('arrow',15),'btn primary')}</div></section>
+    ${notice()}${view==='audit'?auditView():(orderView?fundsFlow()+overview():cards())+`<section class="panel ledger" id="reconciliation-ledger"><div class="ledger-heading spread"><div><h2>${refunds?t('Jejak refund','Refund ledger'):t('Jejak transaksi · klik untuk investigasi','Transaction trail · select to investigate')}</h2><p class="muted">${t('Pilih pesanan untuk meninjau mutasi, biaya, dan sumber data.','Select an order to inspect settlements, fees, and source records.')}</p></div><span class="ledger-unit">IDR <span>·</span> ${t('rupiah bulat','whole rupiah')}</span></div><div class="toolbar spread">
+      <div class="tabs">${tabs.map(([k,v,c])=>btn('tab:'+k,v+' <span>'+n(c)+'</span>',tab===k&&!flag?'on':'',`aria-pressed="${tab===k&&!flag}"`)).join('')}</div>
       <div class="tools flex"><label class="search">${icon('search',17)}<input type="search" id="search" placeholder="${t('Cari ID atau toko','Find ID or store')}" value="${esc(query)}" aria-label="${t('Cari pesanan','Search orders')}"></label>
       ${fmtSelect('market','Marketplace',[['',t('Semua kanal','All channels')],...markets.map(m=>[m,m])],market)}
-      ${btn('filter',icon('filter',17)+t('Filter','Filters')+(flag?' • 1':''),'btn '+(flag?'active':''))}</div>
-    </div><div id="results"></div></section>`}
-    <footer class="spread bottom"><span class="flex">${icon('shield',15)}${t('Data diproses di perangkat ini.','Processed on this device.')}</span>${btn('help',t('Panduan rekonsiliasi','Reconciliation guide')+' '+icon('help',15),'link')}</footer>`;
+      ${btn('filter',icon('filter',17)+t('Filter','Filters')+(flag?' • 1':''),'btn '+(flag?'active':''))}
+      <span class="mobile-sort">${fmtSelect('mobile-sort',t('Urutkan pesanan','Sort orders'),mobileSortOptions(refunds),sortField+':'+(descending?'desc':'asc'))}</span></div>
+    </div><div id="result-status" class="sr-only" role="status"></div><div id="results"></div></section>`}
+    <footer class="spread bottom"><span class="flex">${icon('shield',15)}<span>${t('Data diproses di perangkat ini.','Processed on this device.')} <span class="footer-divider">·</span> PayoutTrace ${esc(APP_VERSION)}</span></span><div class="flex footer-actions">${simulated?'':btn('demo',t('Hapus data lokal','Clear local data'),'link')}${btn('help',t('Panduan rekonsiliasi','Reconciliation guide')+' '+icon('help',15),'link')}</div></footer>`;
   if (view !== 'audit') refresh();
+  if (activeAct && !activeInDialog && !dialog.open) restoreAction(activeAct,activeNav?'nav':'');
+}
+function restoreAction(act, container='') {
+  const target=[...document.querySelectorAll((container?container+' ':'')+'[data-act]')].find(el=>el.dataset.act===act&&!el.disabled&&el.getClientRects().length);
+  if(target){target.focus({preventScroll:true});return true;}
+  return false;
 }
 function filterOptions() {
-  const codes = [...new Set(report.rows.flatMap(r=>r.flags))];
+  const codes = metadata().codes;
   const options = [['',t('Semua status','All statuses')],['gap',t('Selisih belum terjelaskan','Unexplained difference')]];
   if (view==='refunds') options.push(['refunded',t('Semua refund','All refunds')],['cross',label('period')],['same',label('same')],['refundReview',t('Refund perlu diperiksa','Review refunds')]);
   return options.concat(codes.map(k=>[k,label(k)]));
@@ -149,7 +249,7 @@ function filterOptions() {
 function accepts(row) {
   if (view==='refunds' && !row.refunded) return false;
   if (market && row.market!==market) return false;
-  if (query && ![row.order_id,row.shop,...row.events.map(e=>e.event_id)].some(v=>v.toLowerCase().includes(query.trim().toLowerCase()))) return false;
+  if (query && ![row.order_id,row.shop,row.market,...row.events.map(e=>e.event_id)].some(v=>v.toLowerCase().includes(query.trim().toLowerCase()))) return false;
   if (tab==='review' && !row.flags.length || tab==='matched' && row.flags.length) return false;
   switch(flag) {
     case '': case 'refunded': return true;
@@ -161,43 +261,54 @@ function accepts(row) {
   }
 }
 function refresh() {
+  const activeAct=document.activeElement?.dataset?.act;
   const refunds = view==='refunds';
   filtered = report.rows.filter(accepts);
   const dir = descending ? -1 : 1;
   filtered.sort((a,b)=>dir*compare(a[sortField],b[sortField]) || compare(a.order_id,b.order_id));
-  const start = page * pageSize, count = filtered.length, end = Math.min(start+pageSize,count);
+  const count=filtered.length;
+  page=Math.max(0,Math.min(page,Math.ceil(count/pageSize)-1));
+  const start = page * pageSize,end = Math.min(start+pageSize,count);
   const selectedLabel = filterOptions().find(([k])=>k===flag)?.[1] || label(flag);
   const filteredInfo = !flag ? '' : `<div class="flex" style="padding:12px 18px">${btn('reset',esc(selectedLabel)+' · '+n(count)+icon('close',14),'chip green')}</div>`;
-  const head = (k,v,cls='')=>`<th class="${cls}" ${sortField===k?'aria-sort="'+(descending?'descending':'ascending')+'"':''}>${btn('sort:'+k,v+icon(sortField===k?'down':'sort',13),'sort-label')}</th>`;
-  const variance = t('Selisih','Variance');
-  const table = `<div class="scroll"><table class="list"><thead><tr>
+  const head = (k,v,cls='')=>`<th scope="col" class="${cls}" ${sortField===k?'aria-sort="'+(descending?'descending':'ascending')+'"':''}>${btn('sort:'+k,v+icon(sortField===k?'down':'sort',13),'sort-label')}</th>`;
+  const variance = t('Selisih neto','Net variance');
+  const table = `<div class="scroll"><table class="list" aria-label="${refunds?t('Daftar refund','Refund records'):t('Daftar pesanan','Order records')}"><thead><tr>
     ${head('order_id',t('ID pesanan','Order ID'))}${head('market','Marketplace')}${head('date',t('Tanggal','Date'))}
     ${head('expected',t('Diharapkan','Expected'),'num')}${head('actual',t('Diterima','Received'),'num')}
-    ${refunds?head('refunded','Refund','num'):head('delta',variance,'num')}
+    ${refunds?head('refunded','Refund','num'):head('delta',variance,'num')+head('residual',t('Sisa selisih','Residual'),'num')}
     ${refunds?head('crossPeriod',t('Periode','Period')):head('status','Status')}<th></th></tr></thead>
     <tbody>${filtered.slice(start,end).map((r,i)=>{
       const color = ({'Shopee':'#ef542b','Tokopedia':'#23a462','TikTok Shop':'#192333'})[r.market];
       const brand = typeof color==='string' ? color : '#577493';
-      return `<tr tabindex="0" data-row="${start+i}" aria-label="${esc(r.order_id)}">
-        <td><b>${esc(r.order_id)}</b></td>
+      return `<tr data-row="${start+i}">
+        <td><button type="button" class="order-link" data-act="detail:${start+i}" aria-label="${esc(t('Lihat pesanan','View order')+' '+r.order_id+' · '+r.market+' · '+r.shop)}">${esc(r.order_id)}</button></td>
         <td class="seller"><span class="flex"><span class="channel" style="background:${brand}">${esc(r.market==='TikTok Shop'?'♪':r.market.slice(0,1).toUpperCase())}</span>${esc(r.market)}</span></td>
-        <td class="mobile-hide muted">${day(r.date)}</td><td class="num mobile-hide">${money(r.expected)}</td><td class="num mobile-hide">${money(r.actual)}</td>
-        ${refunds?`<td class="num show" data-label="Refund">${money(r.refunded)}</td>`:`<td class="num show ${r.delta? r.delta<0?'negative':'positive':'zero'}" data-label="${variance}">${r.delta>0?'+':''}${money(r.delta)}</td>`}
+        <td class="mobile-date muted">${day(r.date)}</td><td class="num mobile-hide">${money(r.expected)}</td><td class="num mobile-hide">${money(r.actual)}</td>
+        ${refunds?`<td class="num show" data-label="Refund">${money(r.refunded)}</td>`:`<td class="num show ${r.delta? r.delta<0?'negative':'positive':'zero'}" data-label="${variance}">${signedMoney(r.delta)}</td><td class="num residual ${r.residual?'negative':'zero'}" data-label="${t('Sisa selisih','Residual')}">${signedMoney(r.residual)}</td>`}
         <td class="statusbox">${status(refunds?r.crossPeriod?'period':'same':r.status)}</td>
         <td class="mobile-hide">${icon('right',16)}</td></tr>`;
     }).join('')}</tbody></table></div>
     <div class="pages spread"><span class="muted">${n(start+1)}–${n(end)} ${t('dari','of')} ${n(count)} ${t('pesanan','orders')}</span>
       <span class="flex"><button class="btn" data-act="prev" aria-label="${t('Sebelumnya','Previous')}" ${page?'':'disabled'}>${icon('left',15)}</button>
       ${page+1} / ${n(Math.ceil(count/pageSize))}<button class="btn" data-act="next" aria-label="${t('Berikutnya','Next')}" ${end>=count?'disabled':''}>${icon('right',15)}</button></span></div>`;
+  if($('#mobile-sort'))$('#mobile-sort').value=sortField+':'+(descending?'desc':'asc');
+  $('#result-status').textContent=n(count)+' '+t('pesanan sesuai filter','orders match filters');
   $('#results').innerHTML = filteredInfo + (count ? table : `<div class="empty"><h3>${t('Tidak ada pesanan yang cocok','No matching orders')}</h3><p class="muted">${t('Periksa filter, pencarian, atau batas tanggal.','Check filters, search, or the cutoff date.')}</p>${btn('reset',t('Hapus filter','Clear filters'))}</div>`);
+  syncMobileSortTargets();
+  if(activeAct&&!dialog.open&&!restoreAction(activeAct)&&['prev','next'].includes(activeAct)) restoreAction(activeAct==='prev'?'next':'prev');
 }
+let modalOpener;
 function openModal(title, content, drawer=false) {
+  if(!dialog.open) modalOpener=document.activeElement;
+  dialog.removeAttribute('aria-busy');
   dialog.className = drawer ? 'drawer' : '';
   dialog.innerHTML = `<div class="dialog-head spread"><h2 id="title">${esc(title)}</h2>
-    <button class="icon" data-act="close" aria-label="${t('Tutup','Close')}">${icon('close',20)}</button></div>
+    <button type="button" class="icon" data-act="close" aria-label="${t('Tutup','Close')}">${icon('close',20)}</button></div>
     <div class="dialog-body">${content}</div>`;
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
+  dialog.querySelector('[data-act="close"]')?.focus({preventScroll:true});
 }
 function detail(r) {
   const explanation = r.flags.includes('unpaid') ?
@@ -213,14 +324,15 @@ function detail(r) {
     <p class="info">${explanation}</p>
     ${line(t('Nilai bruto','Gross'),money(r.gross))}${line(t('Potongan acuan','Expected fees'),money(r.plannedFees))}
     ${line('Refund',money(r.refunded))}${line(t('Neto diharapkan','Expected net'),money(r.expected),'total')}
-    ${line(t('Neto diterima','Net received'),money(r.actual))}${line(t('Selisih neto','Net variance'),money(r.delta))}
-    ${line(t('Sisa setelah koreksi biaya dan saldo tertunda','Residual after fees and pending amounts'),money(r.residual),'total')}
+    ${line(t('Pencairan masuk','Payout credits'),money(r.credits))}${line(t('Debit keluar','Debits'),money(r.debits))}
+    ${line(t('Neto diterima','Net received'),money(r.actual))}${line(t('Selisih neto','Net variance'),signedMoney(r.delta))}
+    ${line(t('Sisa setelah koreksi biaya dan saldo tertunda','Residual after fees and pending amounts'),signedMoney(r.residual),'total')}
     <h3>${t('Komponen biaya','Fee breakdown')}</h3>
     <div class="scroll"><table><thead><tr><th>${t('Biaya','Fee')}</th><th class="num">${t('Acuan','Expected')}</th><th class="num">${t('Aktual','Actual')}</th><th class="num">${t('Selisih','Variance')}</th></tr></thead>
     <tbody>${r.fees.map(f=>`<tr><td>${label(f.name)}</td><td class="num">${money(f.expected)}</td><td class="num">${settled?money(f.charged):'—'}</td><td class="num ${settled&&Math.abs(f.delta)>report.feeTolerance?'negative':''}">${settled?money(f.delta):'—'}</td></tr>`).join('')}</tbody></table></div>
     <h3>${t('Jejak transaksi','Transaction trail')}</h3>
     <div class="muted">${t('Pesanan','Order')} · ${esc(r.source)}</div>
-    ${r.events.map(e=>`<div class="event"><span class="dot"></span><div><b>${label(e.kind)}</b> · ${day(e.date)}<br><small>${esc(e.event_id)} · ${esc(e.source)}</small></div><b>${money(e.amount)}</b></div>`).join('') || '<p>—</p>'}
+    ${r.events.map(e=>`<div class="event"><span class="dot"></span><div><b>${label(e.kind)}</b> · ${day(e.date)}<br><small>${esc(e.event_id)} · ${esc(e.source)}</small>${e.kind==='payout'?`<div class="event-fees">${components.filter(c=>e[c]).map(c=>`${esc(label(c))}: ${money(e[c])}`).join(' · ')||t('Tanpa potongan tercatat','No recorded fees')}</div>`:''}</div><b>${money(e.amount)}</b></div>`).join('') || '<p>—</p>'}
     ${btn('single',icon('download')+t('Unduh detail JSON','Download detail JSON'))}`,true);
 }
 function saveFile(name, text, mime='application/json') {
@@ -229,50 +341,83 @@ function saveFile(name, text, mime='application/json') {
   setTimeout(()=>URL.revokeObjectURL(url),5000);
 }
 const saveCSV = (name,text)=>saveFile(name,'\uFEFF'+text,'text/csv');
+const profileOptions = () => Object.keys(profiles).map(key=>[key,({standard:t('Standar · CSV atau JSON','Standard · CSV or JSON'),indonesia:'Indonesia · CSV (;)',odoo:'Odoo · sale.order + events'})[key]||key]).concat([['custom',t('Plugin JSON sendiri','Custom JSON plugin')]]);
+const sizeLabel = bytes=>bytes<1024?`${n(bytes)} B`:bytes<1024*1024?`${n(Math.ceil(bytes/1024))} KB`:`${(bytes/1024/1024).toFixed(1)} MB`;
+const maxImportBytes=64*1024*1024, maxSessionBytes=128*1024*1024, maxImportRows=250000, maxFiles=100;
 function importDialog() {
   openModal(t('Impor laporan','Import reports'),`
-    <p class="muted">${t('Pilih CSV UTF-8 atau JSON. Pilih beberapa berkas sekaligus untuk menyertakan periode sebelumnya.','Select UTF-8 CSV or JSON. Choose multiple files to include earlier periods.')}</p>
-    <label>${t('Format laporan','Report format')}${fmtSelect('profile','Format',[
-       ['standard',t('Standar · CSV atau JSON','Standard · CSV or JSON')],['indonesia','Indonesia · CSV (;)'],
-       ['odoo','Odoo · sale.order + events'],['custom',t('Plugin JSON sendiri','Custom JSON plugin')]],'standard')}</label>
+    <p class="muted">${t('Pilih CSV UTF-8 atau JSON (array). Kamu dapat menggabungkan berkas berbeda format dan beberapa periode tanpa mengirim data ke internet.','Choose UTF-8 CSV or JSON (array). Combine file formats and periods without sending data to the internet.')}</p>
+    <label>${t('Format default laporan','Default report format')}${fmtSelect('profile',t('Format default laporan','Default report format'),profileOptions(),'standard')}</label>
+    <p class="micro">${t('Templat bawaan merupakan pemetaan contoh, bukan jaminan kompatibilitas ekspor vendor terbaru. Tinjau nama kolom sebelum impor.','Built-in templates are example mappings, not a guarantee of compatibility with current vendor exports. Review the column names before importing.')}</p>
     <div id="custom" hidden><label>Plugin JSON<input type="file" id="plugin" accept=".json"></label></div>
-    <label>1. ${t('Pesanan','Orders')}<input type="file" id="orders" multiple accept=".csv,.json,.txt,.tsv"></label>
-    <label>2. ${t('Mutasi pencairan, refund, dan debit','Payout, refund and debit events')}<input type="file" id="events" multiple accept=".csv,.json,.txt,.tsv"></label>
+    <label>1. ${t('Pesanan','Orders')}<input type="file" id="orders" multiple accept=".csv,.json,.txt,.tsv"></label><div id="orders-profiles" class="file-profiles"></div>
+    <label>2. ${t('Mutasi pencairan, refund, dan debit','Payout, refund and debit events')}<input type="file" id="events" multiple accept=".csv,.json,.txt,.tsv"></label><div id="events-profiles" class="file-profiles"></div>
     <div class="flex templates">${btn('templateOrders',icon('download',15)+' orders.csv','link')}${btn('templateEvents',icon('download',15)+' events.csv','link')}</div>
     ${simulated?'':`<label class="check"><input type="checkbox" id="append">${t('Tambahkan ke data lokal saat ini','Append to current local data')}</label>`}
-    <p class="muted">${t('Templat memakai format standar. Data hilang saat halaman ditutup. Simpan laporan asli untuk periode berikutnya.','Templates use standard format. Data clears when the page closes. Keep source files for the next period.')}</p>
-    <div id="error" class="error" role="alert"></div>${btn('run',t('Jalankan rekonsiliasi','Run reconciliation'),'btn primary')}
+    <div class="privacy-note"><b>${t('Privasi & batas impor','Privacy & import limits')}</b><p>${t('Tanpa penyimpanan permanen. Templat memakai format standar. Data hilang saat halaman ditutup atau dimuat ulang; simpan laporan asli. Maks. 100 berkas / 64 MB per impor, total 128 MB per sesi dan 250.000 baris mentah.','No persistent storage. Templates use the standard format. Data clears when the page closes or reloads; keep original exports. Max 100 files / 64 MB per import, 128 MB per session and 250,000 raw rows.')}</p></div>
+    <div id="progress" class="progress" role="status" aria-live="polite"></div><div id="error" class="error" role="alert"></div>${btn('run',t('Jalankan rekonsiliasi','Run reconciliation'),'btn primary')}
     ${simulated?'':btn('demo',t('Hapus data lokal dan buka simulasi','Clear local data and load demo'))}`);
 }
+function renderFileProfiles(type) {
+  const target=$('#'+type+'-profiles');
+  const files=[...$('#'+type).files];
+  if(files.length>maxFiles){target.textContent=t('Batas jumlah berkas terlampaui.','File count limit exceeded.');syncCustom();return;}
+  target.innerHTML=files.length?`<p class="micro">${t('Format setiap berkas (opsional)','Per-file format (optional)')}</p>${files.map((file,index)=>`<label class="file-profile"><span><strong title="${esc(file.name)}">${esc(file.name)}</strong><small>${sizeLabel(file.size)}</small></span>${fmtSelect(`${type}-profile-${index}`,t('Format untuk','Format for')+' '+file.name,[['',t('Gunakan default','Use default')],...profileOptions()],'')}</label>`).join('')}`:'';
+  syncCustom();
+}
+function syncCustom(){
+  const custom=$('#custom');if(!custom)return;
+  custom.hidden=$('#profile').value!=='custom'&&![...dialog.querySelectorAll('.file-profile select')].some(select=>select.value==='custom');
+}
 const fileText = async f=>new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer());
+const yieldUI=()=>new Promise(resolve=>setTimeout(resolve,0));
 async function importFiles() {
   const trigger = $('[data-act="run"]');
-  const message = $('#error');
-  trigger.disabled=true;
+  const message = $('#error'), progress=$('#progress');
+  trigger.disabled=true; message.textContent='';
+  const controls=[...dialog.querySelectorAll('input,select,[data-act="demo"]')];
+  for(const control of controls)control.disabled=true;
+  dialog.setAttribute('aria-busy','true');
+  const alive=()=>dialog.open&&trigger.isConnected;
   try {
     const append=$('#append')?.checked;
     const files={orders:[...$('#orders').files],events:[...$('#events').files]};
-    if ((!append&&!files.orders.length)||(!files.orders.length&&!files.events.length)) throw new Error(t('Pilih berkas pesanan atau tambahkan mutasi ke data yang ada.','Choose an orders file or append events to existing orders.'));
-    let profile=$('#profile').value;
-    if(profile==='custom') {
+    const fileCount=files.orders.length+files.events.length;
+    const bytes=[...files.orders,...files.events].reduce((acc,f)=>acc+f.size,0);
+    if ((!append&&!files.orders.length)||!fileCount) throw new Error(t('Pilih berkas pesanan atau tambahkan mutasi ke data yang ada.','Choose an orders file or append events to existing orders.'));
+    if(fileCount>maxFiles||bytes>maxImportBytes||(append?dataBytes:0)+bytes>maxSessionBytes) throw new Error(t('Batas impor berkas terlampaui. Kurangi jumlah atau ukuran berkas.','Import file limit exceeded. Reduce the number or size of files.'));
+    const selections=Object.fromEntries(['orders','events'].map(type=>[type,files[type].map((file,index)=>$('#'+type+'-profile-'+index)?.value||$('#profile').value)]));
+    let custom;
+    if([...selections.orders,...selections.events].includes('custom')) {
       const file=$('#plugin').files[0];
       if (!file) throw new Error(t('Pilih konfigurasi JSON.','Select JSON configuration.'));
-      profile=JSON.parse(await fileText(file));
+      if(file.size>1024*1024) throw new Error(t('Plugin JSON maksimal 1 MB.','JSON plugin max 1 MB.'));
+      custom=JSON.parse(await fileText(file));
     }
     const next=append?{...data}:{};
+    next.orders=append?[...data.orders]:[]; next.events=append?[...data.events]:[];
+    let rawCount=next.orders.length+next.events.length, done=0;
     for(const type of ['orders','events']) {
-      next[type]=append?[...data[type]]:[];
-      for(const file of files[type]) {
-        const parsed=readReport(await fileText(file),type,profile,file.name);
-        next[type]=next[type].concat(parsed);
+      for(const [index,file] of files[type].entries()) {
+        progress.textContent=t('Membaca','Reading')+` ${done+1}/${fileCount}: ${file.name}`;
+        await yieldUI(); if(!alive())return;
+        const selected=selections[type][index];
+        const parsed=readReport(await fileText(file),type,selected==='custom'?custom:selected,file.name);
+        rawCount+=parsed.length;
+        if(rawCount>maxImportRows) throw new Error(t('Batas 250.000 baris terlampaui. Kurangi data dan coba lagi.','250,000 row limit exceeded. Reduce the data and try again.'));
+        // Avoid spread into function arguments for large input arrays.
+        for(const row of parsed) next[type].push(row);
+        done++;
       }
     }
     if(!next.orders.length) throw new Error(t('Tidak ada baris pesanan.','No order rows.'));
+    progress.textContent=t('Memeriksa dan merekonsiliasi data…','Checking and reconciling data…');
+    await yieldUI(); if(!alive())return;
     const checked=reconcile(next);
-    if(!dialog.open||!trigger.isConnected) return;
-    data=next; report=checked; simulated=false; dialog.close(); navigate('orders');
-  } catch(error) {message.textContent=error.message;}
-  finally {trigger.disabled=false;}
+    if(!alive())return;
+    dataBytes=(append?dataBytes:0)+bytes; data=next; report=checked; simulated=false; dialog.close(); navigate('orders');
+  } catch(error) {if(alive()){message.textContent=error.message;progress.textContent='';}}
+  finally {trigger.disabled=false;for(const control of controls)control.disabled=false;if(trigger.isConnected)dialog.removeAttribute('aria-busy');}
 }
 
 function helpDialog() {
@@ -285,7 +430,7 @@ function helpDialog() {
     <p>${t('Neto diharapkan = bruto − biaya acuan − refund. Diterima = payout − debit. Selisih tabel = diterima − diharapkan. Kartu selisih menjumlahkan nilai absolut sisa di luar toleransi setelah koreksi beda biaya, tanpa saldo belum cair dan mutasi tanpa pesanan.','Expected = gross − planned fees − refunds. Received = payouts − debits. Table variance = received − expected. The difference card sums absolute residuals beyond tolerance after fee correction, excluding unpaid orders and unlinked events.')}</p>
     <p>${t('Klik satu pesanan untuk melihat seluruh temuan. Indikasi ganda perlu diverifikasi. Impor berulang hanya dihitung sekali. Lihat Audit data untuk rincian.','Open an order for all flags. Verify potential double payouts. Identical repeated rows count once. See Data audit for details.')}</p>
     ${btn('settings',icon('filter')+t('Batas tanggal dan toleransi','Cutoff and tolerances'))}
-    <p class="muted">PayoutTrace 0.1.0 · MIT · IDR</p>`);
+    <p class="muted">PayoutTrace ${esc(APP_VERSION)} · MIT · IDR</p>`);
 }
 
 let selected;
@@ -293,15 +438,18 @@ function action(key) {
   const [cmd,arg]=key.split(':');
   switch(cmd){
     case 'language': lang=lang==='id'?'en':'id';render();break;
-    case 'orders': case 'refunds': case 'audit': navigate(cmd);break;
+    case 'orders': case 'transactions': case 'refunds': case 'audit': if(dialog.open)dialog.close();navigate(cmd);break;
+    case 'flow':flowDetail(arg);break;
+    case 'flowOrders':dialog.close();view='transactions';resetFilters();if(arg!=='all')flag=arg;render();break;
     case 'tab': resetFilters(arg);render();break;
     case 'card': {
       const next=arg===flag?'':arg;
-      resetFilters();flag=next;render();break;
+      resetFilters();flag=next;render();if(view==='orders')$('#reconciliation-ledger')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth',block:'start'});break;
     }
     case 'reset':resetFilters();render();break;
     case 'prev':case 'next':page+=cmd==='next'?1:-1;refresh();break;
     case 'sort':descending=sortField===arg?!descending:false;sortField=arg;page=0;refresh();break;
+    case 'detail':{selected=filtered[Number(arg)];if(selected)detail(selected);break;}
     case 'close':dialog.close();break;
     case 'help':helpDialog();break;
     case 'filter':openModal(t('Filter pesanan','Filter orders'),`
@@ -328,37 +476,44 @@ function action(key) {
       ${view!=='audit'?btn('csv',icon('download')+' CSV · '+n(filtered.length)+t(' pesanan',' orders')):''}
       ${btn('json',icon('download')+t('JSON lengkap','Full JSON'),'btn primary')}
       ${btn('summary',t('Ringkasan JSON','JSON summary'))}
+      ${btn('channels',t('Ringkasan marketplace CSV','Marketplace summary CSV'))}
+      <p class="micro">${t('Ekspor berisi data toko lokal. Jangan bagikan ID pesanan atau data nyata ke issue publik.','Exports contain local store data. Do not share real order IDs or data in public issues.')}</p>
       ${report.orphans.length?btn('orphans',t('CSV mutasi tanpa pesanan','Unlinked events CSV')):''}`);break;
     case 'csv':saveCSV('payouttrace.csv',resultsCSV(filtered));dialog.close();break;
     case 'orphans':saveCSV('orphans.csv',csv(report.orphans,[...eventFields,'source']));dialog.close();break;
     case 'json':saveFile('payouttrace.json',JSON.stringify(report));dialog.close();break;
+    case 'channels':saveCSV('payouttrace-marketplaces.csv',csv(metadata().groups.map(g=>({...g,as_of:report.asOf,tolerance_idr:report.tolerance,fee_tolerance_idr:report.feeTolerance,unexplained_absolute_idr:g.gap,pending_idr:g.pending})),['market','orders','review','unexplained_absolute_idr','pending_idr','as_of','tolerance_idr','fee_tolerance_idr']));dialog.close();break;
     case 'summary':saveFile('summary.json',JSON.stringify(report.summary,null,2));dialog.close();break;
     case 'single':saveFile('payouttrace-order.json',JSON.stringify(selected,null,2));break;
     case 'import':importDialog();break;
     case 'templateOrders':saveCSV('orders.csv',csv([{market:'Pasar',shop:'Nusa',order_id:'N-001',date:'2026-11-25',gross:105000,admin:3000,service:2000,shipping:0,other:0}],orderFields));break;
     case 'templateEvents':saveCSV('events.csv',csv([{market:'Pasar',shop:'Nusa',order_id:'N-001',date:'2026-11-29',event_id:'P-01',kind:'payout',amount:100000,admin:3000,service:2000,shipping:0,other:0}],eventFields));break;
     case 'run':importFiles();break;
-    case 'demo':data=demoData();report=reconcile(data);simulated=true;dialog.close();navigate('orders');break;
+    case 'demo':openModal(t('Hapus data pada sesi ini?','Clear data for this session?'),`<p class="info">${t('Data impor dan hasil rekonsiliasi di memori akan diganti dengan contoh sintetis. Berkas asli tidak dihapus. Ekspor hasil dahulu bila perlu.','Imported data and results in memory will be replaced by the synthetic demo. Source files are not deleted. Export first if needed.')}</p>${btn('close',t('Batal','Cancel'))}${btn('confirm-demo',t('Hapus data lokal dan buka simulasi','Clear local data and load demo'),'btn primary')}`);break;
+    case 'confirm-demo':data=demoData();dataBytes=0;report=reconcile(data);simulated=true;dialog.close();navigate('orders');break;
   }
 }
 document.addEventListener('click',event=>{
   const control=event.target.closest('[data-act]');
   if(control) return action(control.dataset.act);
   const row=event.target.closest('[data-row]');
-  if(row){selected=filtered[Number(row.dataset.row)];detail(selected);}
+  if(row){row.querySelector('.order-link')?.focus({preventScroll:true});selected=filtered[Number(row.dataset.row)];detail(selected);}
 });
-document.addEventListener('keydown',event=>{
-  if(event.target.matches('[data-row]')&&['Enter',' '].includes(event.key)){
-    event.preventDefault();event.target.click();
-  }
+dialog.addEventListener('close',()=>{
+  if(dialog.open)return;
+  selected=undefined;dialog.innerHTML='';dialog.removeAttribute('aria-busy');
+  if(modalOpener?.isConnected){modalOpener.focus({preventScroll:true});}
+  else if(modalOpener?.dataset?.act&&!restoreAction(modalOpener.dataset.act)) $('#app').focus({preventScroll:true});
+  modalOpener=undefined;
 });
-dialog.addEventListener('close',()=>{if(!dialog.open){selected=undefined;dialog.innerHTML='';}});
 document.addEventListener('input',event=>{
   if(event.target.id==='search'){query=event.target.value;page=0;refresh();}
 });
 document.addEventListener('change',event=>{
   if(event.target.id==='market'){market=event.target.value;page=0;refresh();}
-  if(event.target.id==='profile')$('#custom').hidden=event.target.value!=='custom';
+  if(event.target.id==='profile'||event.target.matches('.file-profile select'))syncCustom();
+  if(['orders','events'].includes(event.target.id))renderFileProfiles(event.target.id);
+  if(event.target.id==='mobile-sort'){[sortField]=event.target.value.split(':');descending=event.target.value.endsWith(':desc');page=0;refresh();}
 });
 report=reconcile(data);
 render();
