@@ -1,14 +1,14 @@
 # PayoutTrace
 
-[Bahasa Indonesia](README.id.md) · [Input specification](docs/guide.md) · [Odoo](docs/odoo.md) · [Architecture](docs/architecture.md) · [Contributing](CONTRIBUTING.md)
+[Bahasa Indonesia](README.id.md) · [10-minute tutorial](docs/getting-started.md) · [Feedback](docs/community-feedback.md) · [Input specification](docs/guide.md) · [Odoo](docs/odoo.md) · [Architecture](docs/architecture.md) · [Contributing](CONTRIBUTING.md)
 
 **Find which orders explain a marketplace payout discrepancy.** PayoutTrace matches orders to settlement events, checks individual fees and follows refunds into later months. Run the offline HTML app, call a JavaScript library with TypeScript declarations, or process UTF-8 files from a terminal.
 
-No marketplace password, hosted database or runtime package required. This source checkout is the 0.2.0-alpha.1 candidate, using whole Indonesian rupiah (IDR). It is not a published registry release.
+No marketplace password, hosted database or runtime package required. This alpha release uses whole Indonesian rupiah (IDR). [GitHub release](https://github.com/wauprianto/PayoutTrace/releases/tag/v0.2.0-alpha.1) · [PyPI](https://pypi.org/project/payouttrace/0.2.0a1/) · [GHCR](https://github.com/wauprianto/PayoutTrace/pkgs/container/payouttrace). [Homebrew tap](https://github.com/wauprianto/homebrew-payouttrace) is also available (macOS ARM64 tested; Intel/Linux not yet verified). [npm](https://www.npmjs.com/package/payouttrace/v/0.2.0-alpha.1) is published and installs with `npm install payouttrace@next`. WinGet community listing remains pending.
 
 ## Try it locally
 
-With Node.js 20+ installed, run these commands from a clone or an extracted [source archive](https://github.com/wauprianto/PayoutTrace/archive/refs/heads/main.zip).
+Download the offline `PayoutTrace.html` from the [GitHub release](https://github.com/wauprianto/PayoutTrace/releases/tag/v0.2.0-alpha.1) and verify it against SHA256SUMS.txt. For a source build with Node.js 20+, run these commands from a clone or the extracted [tagged source archive](https://github.com/wauprianto/PayoutTrace/archive/refs/tags/v0.2.0-alpha.1.zip).
 
 ```sh
 node scripts/build.js
@@ -63,11 +63,10 @@ The output directory must be new. It contains results.csv, orphans.csv, report.j
 
 ## Cross-platform SDK and audit
 
-The native Python SDK lives under `python/`. Try the source candidate locally
-with Python 3.10+ (no Node.js runtime needed for Python):
+The native Python SDK lives under `python/`. Install the pinned PyPI alpha in an isolated Python 3.10+ environment (no Node.js runtime needed for Python):
 
 ```sh
-python -m pip install ./python
+python -m pip install payouttrace==0.2.0a1
 python -m payouttrace demo --out demo-python
 python -m payouttrace verify --dir demo-python
 ```
@@ -77,6 +76,17 @@ normalized report/API v1 contract and synthetic reference cases. See
 [architecture](docs/architecture.md) and [distribution status](docs/distribution.md)
 for installation paths and the distinction between prepared and published
 artifacts.
+
+For the Homebrew CLI, run `brew install wauprianto/payouttrace/payouttrace`.
+
+For a local-only Docker viewer (public GHCR AMD64/ARM64 image):
+
+```sh
+docker pull ghcr.io/wauprianto/payouttrace:0.2.0-alpha.1
+docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/wauprianto/payouttrace:0.2.0-alpha.1
+```
+
+Open http://127.0.0.1:8080. Do not expose the port publicly. Published image manifests and CI build passed; fresh public image runtime is not independently verified. Local Odoo 19/PostgreSQL installation, three framework tests and API ACL tests, desktop JSON and mobile-viewport CSV passed on synthetic data; this is not production accounting certification.
 
 Both CLIs write a private `manifest.json` containing the input byte hashes,
 configuration and output checksums. Run:

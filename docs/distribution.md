@@ -1,11 +1,24 @@
 # Distribution / Distribusi
 
 PayoutTrace is an **offline, whole-IDR reconciliation engine and viewer**. This
-document describes the 0.2.0-alpha.1 / Python 0.2.0a1 **release candidate**.
+document describes the 0.2.0-alpha.1 / Python 0.2.0a1 **published alpha release**, not a stable or certified accounting product.
 The repository contains build and platform templates; those files are not
 evidence of a published package. Do not advertise a registry, DOI, marketplace
 addon, stable production claim, or signed Windows binary until that target has
 been approved and verified independently.
+
+## Verified release status (1 January 2027)
+
+| Channel | Status and evidence |
+| --- | --- |
+| GitHub Release | [v0.2.0-alpha.1](https://github.com/wauprianto/PayoutTrace/releases/tag/v0.2.0-alpha.1), exact commit `ee68f0bbe32c75075660ef54a1c0764cf11617e5`, downloadable alpha artifacts and checksum manifest. |
+| PyPI | [0.2.0a1](https://pypi.org/project/payouttrace/0.2.0a1/) published; fresh install reproduced synthetic demo (12,450 orders, unexplained absolute residual IDR 3,750,000). 13 constituent wheel files and 33 constituent sdist files match the GitHub archives byte-for-byte; compressed archive hashes differ, so use the checksum for the actual asset downloaded. |
+| GHCR | [Public image package](https://github.com/wauprianto/PayoutTrace/pkgs/container/payouttrace), tag `0.2.0-alpha.1`; anonymous multi-architecture AMD64 and ARM64 manifests verified; release gate/build/publication CI passed. Fresh public image runtime was not independently tested. |
+| npm | Published [0.2.0-alpha.1](https://www.npmjs.com/package/payouttrace/v/0.2.0-alpha.1); clean registry install and demo verified. Public tarball SHA-256 equals GitHub asset. `next` points to the alpha; npm also assigns `latest` to the first published version. No stable release. Future Trusted Publishing is not configured yet. |
+| WinGet | Candidate x64 install and uninstall passed in hosted Windows with a client schema-header warning; ARM64 direct executable passed but official client unavailable on runner. Direct x64 and ARM64 launcher tests passed on hosted runners (not physical devices). No winget-pkgs public listing yet. |
+| Homebrew | Public [owner tap](https://github.com/wauprianto/homebrew-payouttrace), exact formula audited, installed, tested and uninstalled on hosted macOS ARM64. Intel/Linux coverage pending. No Homebrew Core listing claimed. Install with `brew install wauprianto/payouttrace/payouttrace`. |
+| Odoo | [Local Odoo 19/PostgreSQL synthetic integration](odoo.md) passed clean install, three framework tests, API ACL and desktop JSON/mobile-viewport CSV. Odoo Apps submission and external production compatibility remain open. |
+| Docker Hub / Zenodo | Not verified as public. No Docker Hub or DOI claims. |
 
 ## Build and use locally
 
@@ -22,15 +35,35 @@ python -m unittest discover -s python/tests -v
 python -m unittest discover -s packaging/tests -v
 ```
 
-Open `dist/PayoutTrace.html` directly in a modern browser. It contains the
+For the published alpha, download `PayoutTrace.html` and `SHA256SUMS.txt` from the GitHub release. For a source build, open `dist/PayoutTrace.html` directly in a modern browser. It contains the
 application and synthetic examples, runs without Node, and works without a
 network connection. Import and reconciliation happen in the browser; real
 customer reports should not be published in a GitHub issue or CI artifact.
 
+### Python: published alpha
+
+Use Python 3.10+ in an isolated virtual environment:
+
+```sh
+python -m pip install payouttrace==0.2.0a1
+python -m payouttrace demo --out demo-python
+python -m payouttrace verify --dir demo-python
+```
+
+Use a new output directory. For offline installs, download the wheel from GitHub and verify its matching release checksum.
+
 ### Docker: local machine only
 
 Docker serves the **same offline viewer** from a read-only HTTP server. The
-container is not a backend/API/upload service. Build locally:
+container is not a backend/API/upload service. Use the public, version-pinned GHCR image:
+
+```sh
+docker pull ghcr.io/wauprianto/payouttrace:0.2.0-alpha.1
+docker run --rm --read-only --cap-drop ALL --security-opt no-new-privileges \
+  -p 127.0.0.1:8080:8080 ghcr.io/wauprianto/payouttrace:0.2.0-alpha.1
+```
+
+Alternatively build locally:
 
 ```sh
 docker build -t payouttrace:local .
@@ -63,9 +96,7 @@ executable to open the offline app, or use the non-overwriting
 The default launcher creates a fresh temporary HTML file containing **only
 static program bytes**; the operating system may clean the file later. There
 is no automatic customer-data storage, network client or administrator
-installation. These executables are unsigned; native device and Windows
-Defender/SmartScreen validation plus code-signing decisions are required before
-broad distribution. Do not instruct users to bypass security warnings.
+installation. These executables are unsigned. Direct launcher tests on hosted x64 and ARM64 Windows runners passed; physical-device and Windows Defender/SmartScreen validation plus code-signing decisions remain required before broad distribution. Do not instruct users to bypass security warnings.
 
 The launcher is an offline-viewer distribution, not a replacement for the
 full Node/Python CLI. WinGet would provision this viewer and its
@@ -105,7 +136,7 @@ default. Before invoking:
    target merely because a different registry failed. Registries are separate
    transactions; partial results are possible.
 
-| Target | Prepared | Owner steps before public availability |
+| Target | Prepared | Remaining owner gates for pending channels or future releases (do not republish existing versions) |
 | --- | --- | --- |
 | GitHub Release | Versioned files + SHA-256 manifest, explicit pre-release flag | Review and run the gated release; inspect asset hashes/release visibility |
 | npm | `payouttrace` tarball, Node 24 + OIDC trusted publication | Confirm/reserve exact package name on npm, bootstrap first package using npm's supported interactive process, configure repository `wauprianto/PayoutTrace`, workflow `release.yml`, environment `npm`. No token in source. Alpha publishes under `next`, not `latest`. Verify the live package/version afterwards. |
@@ -115,7 +146,7 @@ default. Before invoking:
 | Homebrew | Formula template from the same npm tarball distributed via GitHub Release | Generate only after actual public assets verify; create/authorize a tap repo, run `brew audit` / `brew install` / `brew test` on macOS and Linux, then submit. Prefer owner tap for alpha rather than claiming Homebrew Core inclusion. |
 | WinGet | Version/installer/defaultLocale templates for two portable binaries | Generate only after public release asset verification, validate native architecture and installer behavior, run `winget validate`, verify publisher/package identifier, then submit to Microsoft winget-pkgs for review. Do not advertise inclusion during review. |
 | Zenodo | `CITATION.cff`, `.zenodo.json` | Owner connects only intended GitHub repository in Zenodo, confirms metadata and archive policy, and explicitly publishes/archives the reviewed release. Verify actual DOI before adding DOI badge/link. No DOI fabricated. |
-| Odoo Apps | Odoo addon source ZIP | Separate Odoo install/upgrade and company-authorization tests on a real Odoo/PostgreSQL staging system are required, plus store metadata and owner's explicit submission. Pure tests do not certify marketplace readiness. |
+| Odoo Apps | Odoo addon source ZIP | Local Odoo 19/PostgreSQL installation and company-authorization tests passed on synthetic data. Production/upgrade compatibility, store metadata, explicit submission and vendor approval remain separate gates. |
 
 ### Homebrew and WinGet generation after a real release
 
@@ -139,13 +170,11 @@ Homebrew or WinGet installed use the official validation procedure (see links).
 
 ## Ringkasan bahasa Indonesia
 
-Versi ini **kandidat alpha**, belum klaim sudah terbit di npm, PyPI, Docker
-Hub, GitHub Packages, Homebrew, WinGet, Zenodo atau Odoo Apps. Aplikasi HTML
+Versi **alpha** telah terbit di GitHub Release, PyPI 0.2.0a1 dan GHCR publik 0.2.0-alpha.1. Registry npm 0.2.0-alpha.1 dan tap Homebrew juga terbit; Docker Hub, WinGet, Zenodo dan Odoo Apps belum diklaim terbit. Aplikasi HTML
 bisa dipakai offline; Docker hanya menyajikan file HTML di mesin lokal,
 bukan tempat untuk data pelanggan atau web SaaS publik. Jalankan perintah
 Docker dengan binding `127.0.0.1`, jangan membuka port publik. Launcher
-Windows mendukung x64/ARM64, memuat HTML tanpa Node.js; status native/device
-dan penandatanganan belum boleh diklaim sebelum diuji.
+Windows mendukung x64/ARM64, memuat HTML tanpa Node.js; tes launcher langsung pada runner hosted keduanya lulus, bukan pada perangkat fisik. Launcher belum ditandatangani. Kandidat WinGet x64 lulus instalasi dan uninstall pada runner (masih ada peringatan header schema pada client lama); formula tap Homebrew lulus audit/install/test/uninstall pada runner macOS ARM64; Intel/Linux belum diverifikasi.
 
 Setiap kanal publikasi memerlukan persetujuan pemilik: pastikan CI untuk
 commit main yang tepat lulus; tinjau lisensi, privasi, metadata dan catatan
@@ -156,7 +185,7 @@ konfigurasi melalui dashboard resmi, bukan dibagikan melalui chat atau
 disimpan di repository. Homebrew/WinGet baru menghasilkan manifest
 publikasi setelah file rilis publik dan SHA-256 berhasil diverifikasi.
 Zenodo baru boleh mencantumkan DOI setelah arsip publik benar-benar terbit.
-Odoo Apps masih memerlukan uji instalasi nyata. Jika kanal gagal sementara
+Instalasi Odoo 19 lokal dengan PostgreSQL, tiga tes framework, ACL API dan ekspor synthetic lulus; validasi produksi serta pengajuan Odoo Apps tetap terpisah. Jika kanal gagal sementara
 kanal lain berhasil, jangan ulangi publikasi versi yang sudah terbit.
 
 ## Official references
