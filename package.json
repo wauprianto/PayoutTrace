@@ -1,0 +1,47 @@
+{
+  "name": "payouttrace",
+  "version": "0.1.0",
+  "description": "Offline marketplace payout reconciliation for IDR ledgers, with fee and refund tracing",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./odoo": {
+      "types": "./src/odoo.d.ts",
+      "default": "./src/odoo.js"
+    }
+  },
+  "bin": {
+    "payouttrace": "./bin/payouttrace.js"
+  },
+  "files": [
+    "src",
+    "bin",
+    "docs",
+    "README.id.md",
+    "examples"
+  ],
+  "scripts": {
+    "test": "node --test test/engine.test.js test/formats.test.js test/integration.test.js",
+    "build": "node scripts/build.js",
+    "demo": "node bin/payouttrace.js demo --out demo-output"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "marketplace",
+    "reconciliation",
+    "odoo",
+    "indonesia",
+    "payouts"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wauprianto/PayoutTrace.git"
+  },
+  "types": "./src/index.d.ts"
+}

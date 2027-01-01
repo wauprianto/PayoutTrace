@@ -1,0 +1,9 @@
+node_modules/
+dist/
+demo-output/
+.env*
+*.log
+*.tgz
+private/
+*.local.*
+.DS_Store
