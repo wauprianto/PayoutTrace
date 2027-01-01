@@ -1,0 +1,22 @@
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2 class="oe_slogan">PayoutTrace Sales Export</h2>
+        <h3 class="oe_slogan">Local-first marketplace reconciliation input</h3>
+        <p>Export confirmed IDR sale orders scoped to one active company, one marketplace reference prefix and an inclusive UTC date window. Choose normalized JSON or CSV for your offline reconciliation workflow.</p>
+        <img class="img img-fluid" src="cover.png" alt="PayoutTrace scoped export workflow"/>
+    </div>
+</section>
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h3>Export workflow</h3>
+        <ol>
+            <li>Open Sales, Orders, Export for PayoutTrace with an authorized sales role.</li>
+            <li>Specify the marketplace, shop, exact reference prefix, period and reporting time zone.</li>
+            <li>Generate the file, then download it for offline processing. Supply settlement events and expected fees separately.</li>
+        </ol>
+        <h3>Privacy and scope</h3>
+        <p>Only sales records visible under existing Odoo access rights are queried. No API keys, remote calls, invoice changes, payments, journal postings or customer contact exports. A generated file is stored in the user's temporary wizard record until Odoo cleans it up. Keep downloaded exports private.</p>
+        <h3>Compatibility</h3>
+        <p>Early-development module targeting Odoo 19 on deployments permitting custom Python add-ons. Whole Indonesian rupiah only. Confirm compatibility in a disposable installation; no hosted installation or live Odoo integration testing has been completed for this candidate.</p>
+    </div>
+</section>

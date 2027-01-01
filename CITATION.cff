@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use PayoutTrace in your work, please cite this software."
+title: PayoutTrace
+type: software
+authors:
+  - family-names: Wau
+    given-names: Prianto Sanema
+version: 0.2.0-alpha.1
+license: MIT
+repository-code: https://github.com/wauprianto/PayoutTrace
+abstract: "Offline marketplace payout reconciliation, financial audit and reporting for whole Indonesian rupiah ledgers."
+keywords:
+  - marketplace-reconciliation
+  - financial-audit
+  - Indonesia

@@ -1,0 +1,12 @@
+import { reconcile, readReport, demoData, type Report, type Input, type Profile, type Order, type LedgerEvent } from 'payouttrace';
+import { fetchOdooOrders, type OdooOptions } from 'payouttrace/odoo';
+const order: Order = { market:'synthetic', shop:'a', order_id:'001', date:'2026-12-31', gross:100 };
+const event: LedgerEvent = { ...order, event_id:'p1', kind:'payout', amount:100 };
+const input: Input = {orders:[order],events:[event]};
+const report: Report = reconcile(input);
+const profile: Profile = {money:'integer'};
+const orders:Order[]=readReport('market,shop,order_id,date,gross\nsynthetic,a,001,2026-12-31,100','orders',profile);
+const events:LedgerEvent[]=readReport('market,shop,order_id,date,event_id,kind,amount\nsynthetic,a,001,2026-12-31,p1,payout,100','events',profile);
+const fetchOrders:(options:OdooOptions)=>Promise<Order[]> = fetchOdooOrders;
+const result = [report.summary.orders,orders.length,events.length,typeof fetchOrders,reconcile(demoData()).summary.unexplained];
+console.log(result);

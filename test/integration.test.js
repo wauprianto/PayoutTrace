@@ -9,7 +9,7 @@ import { reconcile } from '../src/index.js';
 
 const config={origin:'https://erp.example.invalid',database:'merchant',apiKey:'test-only',
   market:'Pasar',shop:'A',company:3,from:'2026-12-01',until:'2026-12-31',prefix:'SP-',pageSize:1};
-const sale={id:10,client_order_ref:'SP-004',date_order:'2026-12-31 18:00:00',currency_id:[1,'IDR'],amount_total:50000};
+const sale={id:10,client_order_ref:'SP-004',date_order:'2026-12-31 18:00:00',currency_id:[1,'IDR'],company_id:[3,'Merchant'],state:'sale',amount_total:50000};
 const ok=rows=>({ok:true,json:async()=>rows});
 test('Odoo adapter builds constrained read-only requests, paginates, converts UTC',async()=>{
   let calls=0;

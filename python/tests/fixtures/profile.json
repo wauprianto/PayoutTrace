@@ -1,0 +1,14 @@
+{
+  "orders": {
+    "defaults": { "market": "Pasar", "shop": "Nusa" },
+    "map": { "order_id": "client_order_ref", "date": "date_order", "gross": "amount_total", "currency": "currency_id" },
+    "date": "datetime", "money": "fixed"
+  },
+  "events": {
+    "delimiter": ";", "date": "dmy", "money": "id",
+    "map": { "market": "Kanal", "shop": "Toko", "order_id": "No Pesanan", "date": "Tanggal",
+      "event_id": "No Mutasi", "kind": "Jenis", "amount": "Nominal", "admin": "Admin",
+      "service": "Layanan", "shipping": "Ongkir", "other": "Lainnya" },
+    "kinds": { "Cair": "payout", "Refund": "refund", "Debit": "debit" }
+  }
+}

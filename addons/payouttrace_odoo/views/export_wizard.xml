@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_payouttrace_export_form" model="ir.ui.view">
+        <field name="name">payouttrace.sales.export.form</field>
+        <field name="model">payouttrace.sales.export</field>
+        <field name="arch" type="xml">
+            <form string="PayoutTrace Sales Export">
+                <div class="alert alert-info" role="alert">
+                    Exports confirmed IDR sales in the active company that match the shop's exact reference prefix.
+                    Only orders readable by your current Odoo user are included. No data is sent outside Odoo.
+                    Add marketplace settlement files separately in PayoutTrace and review expected fees before reconciliation.
+                </div>
+                <group invisible="export_file">
+                    <field name="company_id" options="{'no_create': True, 'no_open': True}"/>
+                    <field name="market"/>
+                    <field name="shop"/>
+                    <field name="prefix"/>
+                    <field name="date_from"/>
+                    <field name="date_until"/>
+                    <field name="reporting_zone"/>
+                    <field name="export_format"/>
+                </group>
+                <group invisible="not export_file">
+                    <field name="export_count"/>
+                    <field name="export_filename" invisible="1"/>
+                    <field name="export_file" filename="export_filename" readonly="1"/>
+                </group>
+                <footer>
+                    <button name="action_generate" string="Generate export" type="object" class="btn-primary"
+                            invisible="export_file"/>
+                    <button string="Close" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_payouttrace_sales_export" model="ir.actions.act_window">
+        <field name="name">PayoutTrace Sales Export</field>
+        <field name="res_model">payouttrace.sales.export</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_payouttrace_export_form"/>
+        <field name="target">new</field>
+    </record>
+    <menuitem id="menu_payouttrace_sales_export" name="Export for PayoutTrace"
+              parent="sale.sale_order_menu" action="action_payouttrace_sales_export"
+              groups="sales_team.group_sale_salesman" sequence="65"/>
+</odoo>
