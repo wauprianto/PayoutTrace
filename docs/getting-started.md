@@ -2,7 +2,7 @@
 
 [English](#english) · [Bahasa Indonesia](#bahasa-indonesia)
 
-**Version:** v0.2.0-alpha.1, an MIT-licensed pre-release. [GitHub release](https://github.com/wauprianto/PayoutTrace/releases/tag/v0.2.0-alpha.1). Release commit: `ee68f0b`. The release page is published; registry installation commands are intentionally omitted until independently verified.
+**Version:** v0.2.0-alpha.1, an MIT-licensed pre-release. [GitHub release](https://github.com/wauprianto/PayoutTrace/releases/tag/v0.2.0-alpha.1). Release commit: `ee68f0b`. The GitHub release, [PyPI 0.2.0a1](https://pypi.org/project/payouttrace/0.2.0a1/) and public [GHCR image](https://github.com/wauprianto/PayoutTrace/pkgs/container/payouttrace) are available. The [Homebrew tap](https://github.com/wauprianto/homebrew-payouttrace) is available (hosted macOS ARM64 audited/installed/tested/uninstalled). npm registry and WinGet remain pending; GitHub archives are still available.
 
 ## English
 
@@ -55,25 +55,38 @@ node bin/payouttrace.js run --orders examples/orders.csv --events examples/novem
 node bin/payouttrace.js verify --dir review-js
 ```
 
-Python 3.10+: download the wheel `payouttrace-0.2.0a1-py3-none-any.whl` from the same GitHub release, verify its hash, and place it in your extracted folder. In a disposable virtual environment (activate with the platform-appropriate command):
+Python 3.10+: install the verified pinned release from PyPI in a disposable virtual environment. Alternatively, for offline installation, download the wheel `payouttrace-0.2.0a1-py3-none-any.whl` from the same GitHub release, verify its hash, and place it in your extracted folder. The local wheel is only needed for the offline alternative. In a disposable virtual environment (activate with the platform-appropriate command):
 
 ```sh
 python -m venv .venv
 # POSIX: source .venv/bin/activate
 # PowerShell: .venv\Scripts\Activate.ps1
-python -m pip install --no-index ./payouttrace-0.2.0a1-py3-none-any.whl
+python -m pip install payouttrace==0.2.0a1
+# Offline alternative (instead of the preceding command):
+# python -m pip install --no-index ./payouttrace-0.2.0a1-py3-none-any.whl
 python -m payouttrace run --orders examples/orders.csv --events examples/november.csv --events examples/december.csv --as-of 2026-12-31 --out review-py
 python -m payouttrace verify --dir review-py
 ```
 
-The GitHub npm tarball `payouttrace-0.2.0-alpha.1.tgz` can also be installed locally in a disposable Node project with `npm install ./payouttrace-0.2.0-alpha.1.tgz`. These GitHub assets are not a claim of registry availability. Each CLI output directory must be new. Inspect `summary.json`, `results.csv`, `orphans.csv`, and `report.json`. Keep `manifest.json` privately alongside retained originals; verification compares output hashes, not the correctness of your accounting or the authenticity of the records.
+The GitHub npm tarball `payouttrace-0.2.0-alpha.1.tgz` can also be installed locally in a disposable Node project with `npm install ./payouttrace-0.2.0-alpha.1.tgz`. The npm tarball is locally installable, but npm registry availability remains pending. Each CLI output directory must be new. Inspect `summary.json`, `results.csv`, `orphans.csv`, and `report.json`. Keep `manifest.json` privately alongside retained originals; verification compares output hashes, not the correctness of your accounting or the authenticity of the records.
 
-### 4. Before using actual exports
+### 4. Optional: local Docker viewer
+
+The public GHCR image publishes anonymous AMD64 and ARM64 manifests. To serve the viewer **only on this device**, run:
+
+```sh
+docker pull ghcr.io/wauprianto/payouttrace:0.2.0-alpha.1
+docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/wauprianto/payouttrace:0.2.0-alpha.1
+```
+
+Open http://127.0.0.1:8080 and stop the container with Ctrl+C. Do not expose the port publicly. CI image build and registry manifests passed; a fresh pull/run of the published image has not been independently exercised. The viewer processes reports in your browser, not through a hosted reconciliation service.
+
+### 5. Before using actual exports
 
 - Normalize to whole IDR and a stable market/shop/order/event ID, one row per order. Do not double count a refund already included in a net payout.
 - Illustrative marketplace mappings are not certified against current Shopee, TikTok Shop or Tokopedia statements. Test a small, independently checked settlement first. See [input rules](guide.md).
 - Browser inputs are held in memory; reload/close loses the in-memory report. Save necessary reports securely; files and JSON can contain sensitive identifiers. Offline does not imply absolute secrecy on a shared or compromised device.
-- No automatic bank reconciliation, live marketplace connection, ledger posting, or full financial audit. The Odoo export add-on is an alpha candidate; production installation/ACL validation remains separate.
+- No automatic bank reconciliation, live marketplace connection, ledger posting, or full financial audit. The Odoo 19 export add-on passed local Odoo 19/PostgreSQL installation, three framework tests, API access-control tests, desktop JSON and mobile-viewport CSV with synthetic records. This is not validation of a real seller installation, production ACLs, or every Odoo deployment.
 - Submit only a fabricated minimal reproducer, not real customer data, seller statements, credentials or screenshots with private information. See [feedback guide](community-feedback.md).
 
 ## Bahasa Indonesia
@@ -97,8 +110,12 @@ Mengapa Rp210.000 bukan Rp78.000? Pesanan N-003 mengalami kemungkinan bayar gand
 
 ### 3. Ulangi lewat CLI
 
-Gunakan perintah Node.js atau Python pada bagian Inggris (perintah sama). Node minimal versi 20, Python minimal 3.10. Untuk Python, gunakan wheel dari rilis GitHub dan lingkungan virtual lokal; untuk npm tersedia tarball lokal. Perintah registry belum ditampilkan sampai publikasi diverifikasi. Direktori output harus baru. Buka `summary.json`, `results.csv`, `orphans.csv`, `report.json`. Simpan manifest dan laporan asli secara privat. Pemeriksaan hash tidak membuktikan keaslian laporan atau kebenaran pembukuan.
+Gunakan perintah Node.js atau Python pada bagian Inggris (perintah sama). Node minimal versi 20, Python minimal 3.10. Untuk Python, gunakan lingkungan virtual lalu `python -m pip install payouttrace==0.2.0a1` dari [PyPI](https://pypi.org/project/payouttrace/0.2.0a1/) atau wheel GitHub offline. Instalasi bersih dari PyPI telah mereproduksi demo 12.450 pesanan dan residual Rp3.750.000. Untuk npm tersedia tarball lokal, sementara registry npm dan WinGet masih menunggu; CLI Homebrew tersedia dengan `brew install wauprianto/payouttrace/payouttrace`. Direktori output harus baru. Buka `summary.json`, `results.csv`, `orphans.csv`, `report.json`. Simpan manifest dan laporan asli secara privat. Pemeriksaan hash tidak membuktikan keaslian laporan atau kebenaran pembukuan.
 
-### 4. Pahami batas alpha
+### 4. Opsional: jalankan viewer Docker secara lokal
 
-Gunakan ID toko/pesanan/mutasi stabil, data IDR bulat, dan satu baris per pesanan. Jangan menggandakan potongan refund. Mapping marketplace bersifat ilustratif, bukan format resmi yang sudah tersertifikasi; uji dahulu dengan laporan yang telah diperiksa secara mandiri. Data browser berada di memori; reload menghapus state. Simpan output privat dan lindungi perangkat. Tidak ada rekonsiliasi bank otomatis, sambungan marketplace langsung, posting jurnal, atau pengganti audit profesional. Add-on Odoo masih kandidat alpha. Laporkan bug dengan contoh buatan; lihat [panduan feedback](community-feedback.md). Jangan unggah laporan transaksi, identitas, atau kredensial asli.
+Image publik GHCR menyediakan manifest AMD64 dan ARM64. Ikuti perintah Docker pada bagian Inggris dengan port **127.0.0.1:8080** saja. Buka http://127.0.0.1:8080 dan hentikan dengan Ctrl+C. Jangan buka akses publik. Build CI dan manifest registry lulus; pengujian pull/run baru dari image publik belum dilakukan secara independen.
+
+### 5. Pahami batas alpha
+
+Gunakan ID toko/pesanan/mutasi stabil, data IDR bulat, dan satu baris per pesanan. Jangan menggandakan potongan refund. Mapping marketplace bersifat ilustratif, bukan format resmi yang sudah tersertifikasi; uji dahulu dengan laporan yang telah diperiksa secara mandiri. Data browser berada di memori; reload menghapus state. Simpan output privat dan lindungi perangkat. Tidak ada rekonsiliasi bank otomatis, sambungan marketplace langsung, posting jurnal, atau pengganti audit profesional. Add-on Odoo 19 telah lolos instalasi lokal Odoo 19/PostgreSQL, tiga tes framework, ACL API, ekspor JSON desktop dan CSV pada viewport mobile dengan data sintetis. Belum terbukti untuk instalasi produksi penjual atau seluruh konfigurasi ACL. Laporkan bug dengan contoh buatan; lihat [panduan feedback](community-feedback.md). Jangan unggah laporan transaksi, identitas, atau kredensial asli.

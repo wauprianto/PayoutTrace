@@ -1,12 +1,12 @@
 # PayoutTrace
 
-[English](README.md) · [Format dan plugin](docs/guide.md) · [Odoo](docs/odoo.md) · [Arsitektur](docs/architecture.md) · [Kontribusi](CONTRIBUTING.md)
+[English](README.md) · [Tutorial 10 menit](docs/getting-started.md) · [Umpan balik](docs/community-feedback.md) · [Format dan plugin](docs/guide.md) · [Odoo](docs/odoo.md) · [Arsitektur](docs/architecture.md) · [Kontribusi](CONTRIBUTING.md)
 
-**Telusuri selisih pencairan hingga ke ID pesanan.** PayoutTrace mencocokkan pesanan dengan mutasi, memeriksa biaya satu per satu dan melacak refund yang baru muncul pada bulan berikutnya. Gunakan aplikasi HTML offline, pustaka JavaScript atau terminal. Checkout ini merupakan kandidat 0.2.0-alpha.1 dengan nominal rupiah bulat (IDR), belum dirilis ke registry.
+**Telusuri selisih pencairan hingga ke ID pesanan.** PayoutTrace mencocokkan pesanan dengan mutasi, memeriksa biaya satu per satu dan melacak refund yang baru muncul pada bulan berikutnya. Gunakan aplikasi HTML offline, pustaka JavaScript atau terminal. Rilis alpha ini menggunakan nominal rupiah bulat (IDR). [Rilis GitHub](https://github.com/wauprianto/PayoutTrace/releases/tag/v0.2.0-alpha.1) · [PyPI](https://pypi.org/project/payouttrace/0.2.0a1/) · [GHCR](https://github.com/wauprianto/PayoutTrace/pkgs/container/payouttrace). [Tap Homebrew](https://github.com/wauprianto/homebrew-payouttrace) juga tersedia (macOS ARM64 teruji; Intel/Linux belum diverifikasi). Registry npm dan WinGet masih menunggu.
 
 ## Mulai di Windows
 
-Jika sudah punya aplikasi hasil build, klik dua kali **PayoutTrace.html** dan buka di Edge atau Chrome. Tidak perlu instalasi, internet, atau akun marketplace. Jika mulai dari [kode sumber](https://github.com/wauprianto/PayoutTrace/archive/refs/heads/main.zip), ekstrak ZIP dan buka terminal di folder proyek dengan Node.js 20 atau lebih baru.
+Unduh **PayoutTrace.html** dari rilis GitHub, verifikasi SHA256SUMS.txt, lalu klik dua kali dan buka di Edge atau Chrome. Tidak perlu instalasi, internet, atau akun marketplace. Jika mulai dari [kode sumber](https://github.com/wauprianto/PayoutTrace/archive/refs/tags/v0.2.0-alpha.1.zip), ekstrak ZIP dan buka terminal di folder proyek dengan Node.js 20 atau lebih baru.
 
 ```powershell
 node scripts/build.js
@@ -60,9 +60,20 @@ Gunakan folder keluaran baru untuk setiap pemeriksaan. Opsi `--fail-on-findings`
 ### Audit dan distribusi lintas platform
 
 SDK Python native tersedia di `python/`; kontrak rekonsiliasi yang sama diuji
-terhadap SDK JavaScript. Instal kandidat dari source dengan `python -m pip install ./python`
+terhadap SDK JavaScript. Instal versi alpha PyPI dalam virtual environment Python 3.10+ dengan `python -m pip install payouttrace==0.2.0a1`
 dan coba `python -m payouttrace demo --out demo-python`. Baca [arsitektur](docs/architecture.md) dan
 [status distribusi](docs/distribution.md) untuk tahapan paket.
+
+Untuk CLI Homebrew, jalankan `brew install wauprianto/payouttrace/payouttrace`.
+
+Viewer Docker lokal tersedia melalui GHCR publik (AMD64 dan ARM64):
+
+```sh
+docker pull ghcr.io/wauprianto/payouttrace:0.2.0-alpha.1
+docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/wauprianto/payouttrace:0.2.0-alpha.1
+```
+
+Buka http://127.0.0.1:8080; jangan buka port ke publik. Manifest image publik dan build CI lulus; runtime image publik baru belum diuji secara independen. Instalasi lokal Odoo 19/PostgreSQL, tiga tes framework, ACL API, ekspor JSON desktop dan CSV pada viewport mobile lulus dengan data sintetis, bukan sertifikasi akuntansi produksi.
 
 CLI JavaScript dan Python menghasilkan `manifest.json` privat yang mencatat hash SHA-256 berkas
 masukan, konfigurasi dan hash keluaran. Jalankan

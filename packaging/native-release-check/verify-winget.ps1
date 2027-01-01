@@ -151,10 +151,17 @@ try {
 }
 finally {
     try {
-        # Only remove the package installed by this check. No --purge, unknown package
-        # selection, or modification of other software. Partial install alias is also scoped.
+        # Only remove the package installed by this check. Microsoft documents that
+        # uninstall can query the Store by default, and --source winget avoids that
+        # unrelated source/agreement. In v1.11.510, --manifest and --source are
+        # mutually exclusive; use the exact installed display name/version/user scope.
+        # https://learn.microsoft.com/en-us/windows/package-manager/winget/uninstall
+        # --preserve retains portable user files. No purge, agreement acceptance,
+        # source removal, force, or ambiguous selection is used.
         if ($installed -or (Find-Alias)) {
-            Invoke-Wg -Arguments @('uninstall', '--manifest', $manifest, '--disable-interactivity')
+            Invoke-Wg -Arguments @('uninstall', '--name', 'PayoutTrace Preview', '--exact',
+                                  '--version', $version, '--scope', 'user', '--source', 'winget',
+                                  '--preserve', '--disable-interactivity')
             if (Find-Alias) { throw 'Portable alias remained after uninstall.' }
             Add-CheckSummary "- $arch WinGet uninstall and alias cleanup passed."
         }
