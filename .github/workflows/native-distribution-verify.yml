@@ -1,0 +1,104 @@
+# Optional branch-only review. Never publishes, changes tags or calls a registry API.
+name: Verify published PayoutTrace distribution natively
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/native-distribution-verify.yml'
+      - 'packaging/native-release-check/**'
+permissions:
+  contents: read
+concurrency:
+  group: native-distribution-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  homebrew:
+    if: github.repository == 'wauprianto/PayoutTrace' && github.event.pull_request.head.repo.full_name == github.repository
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 18
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+      HOMEBREW_NO_ANALYTICS: '1'
+      HOMEBREW_NO_INSTALL_CLEANUP: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Validate exact release and create an ephemeral local tap
+        id: tap
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          brew --version
+          uname -m
+          release='https://github.com/wauprianto/PayoutTrace/releases/download/v0.2.0-alpha.1/payouttrace-0.2.0-alpha.1.tgz'
+          sum='ae19e21cece80ba582507fd0a4d5df7ca808233c410911680ad5772061796ab0'
+          formula=packaging/native-release-check/homebrew/Formula/payouttrace.rb
+          grep -Fq "url \"$release\"" "$formula"
+          grep -Fq "sha256 \"$sum\"" "$formula"
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 120 "$release" -o "$RUNNER_TEMP/payouttrace.tgz"
+          printf '%s  %s\n' "$sum" "$RUNNER_TEMP/payouttrace.tgz" | shasum -a 256 -c -
+          # No git remote or external push. The formula lives only in an ephemeral tap.
+          localtap="$RUNNER_TEMP/homebrew-payouttrace-validation"
+          mkdir -p "$localtap/Formula"
+          cp "$formula" "$localtap/Formula/payouttrace.rb"
+          git -C "$localtap" init -b main
+          git -C "$localtap" -c user.name=CI -c user.email=ci@example.invalid add Formula/payouttrace.rb
+          git -C "$localtap" -c user.name=CI -c user.email=ci@example.invalid commit -m 'Reviewed local formula fixture'
+          brew tap wauprianto/payouttrace-validation "file://$localtap"
+          # Trust only the exact reviewed formula, not arbitrary commands or other taps.
+          if brew help trust >/dev/null 2>&1; then
+            brew trust --formula wauprianto/payouttrace-validation/payouttrace
+          fi
+      - name: Audit third-party alpha formula
+        if: steps.tap.outcome == 'success'
+        run: brew audit --strict wauprianto/payouttrace-validation/payouttrace
+      - name: Install and exercise exact package
+        if: always() && steps.tap.outcome == 'success'
+        shell: bash
+        run: |
+          set -euo pipefail
+          item=wauprianto/payouttrace-validation/payouttrace
+          brew fetch "$item"
+          brew install --build-from-source "$item"
+          brew test "$item"
+          exe="$(brew --prefix "$item")/bin/payouttrace"
+          "$exe" --help
+          "$exe" demo --out "$RUNNER_TEMP/payouttrace-brew-demo"
+          ruby -rjson -e 's=JSON.parse(File.read(ARGV[0])); abort("demo mismatch") unless s["orders"]==12450 && s["unexplained"]==3750000' "$RUNNER_TEMP/payouttrace-brew-demo/summary.json"
+      - name: Remove ephemeral package and tap
+        if: always() && steps.tap.outcome == 'success'
+        shell: bash
+        run: |
+          set -euo pipefail
+          item=wauprianto/payouttrace-validation/payouttrace
+          if brew list --versions "$item" >/dev/null 2>&1; then
+            brew uninstall "$item"
+          fi
+          brew untap wauprianto/payouttrace-validation
+  winget:
+    if: github.repository == 'wauprianto/PayoutTrace' && github.event.pull_request.head.repo.full_name == github.repository
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2025
+            architecture: x64
+          - os: windows-11-arm
+            architecture: arm64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Validate, install, integrity-test and uninstall actual WinGet manifest
+        shell: pwsh
+        env:
+          TARGET_ARCHITECTURE: ${{ matrix.architecture }}
+        run: ./packaging/native-release-check/verify-winget.ps1

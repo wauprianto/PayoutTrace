@@ -26,7 +26,7 @@ def fetch(url: str, limit: int = LIMIT) -> bytes:
     parsed = urlparse(url)
     if parsed.scheme != "https" or parsed.hostname not in TRUSTED_HOSTS or parsed.username:
         raise ValueError("untrusted release URL")
-    req = Request(url, headers={"User-Agent": "PayoutTrace-manifest-generator", "Accept": "application/octet-stream"})
+    req = Request(url, headers={"User-Agent": "PayoutTrace-manifest-generator", "Accept": "application/vnd.github+json" if parsed.hostname == "api.github.com" else "application/octet-stream"})
     with urlopen(req, timeout=60) as response:
         final = urlparse(response.geturl())
         if final.scheme != "https" or final.hostname not in TRUSTED_HOSTS:
