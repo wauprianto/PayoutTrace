@@ -10,3 +10,17 @@ const events:LedgerEvent[]=readReport('market,shop,order_id,date,event_id,kind,a
 const fetchOrders:(options:OdooOptions)=>Promise<Order[]> = fetchOdooOrders;
 const result = [report.summary.orders,orders.length,events.length,typeof fetchOrders,reconcile(demoData()).summary.unexplained];
 console.log(result);
+
+import { financeDemoData, bankReconcile, computeFeeSchedule, trackSettlement } from 'payouttrace/finance';
+import { estimateProfitability, forecastCashFlow, evaluateCashFlowForecast, reconcileCurrencies } from 'payouttrace/analytics';
+import { readExcelReport, writeExcelReport, mapERPJournal } from 'payouttrace/exchange';
+const financeExamples=financeDemoData();
+const bankReport=bankReconcile(financeExamples.bank);
+const tariffReport=computeFeeSchedule(financeExamples.fees);
+const settlementReport=trackSettlement(financeExamples.settlements);
+const profitReport=estimateProfitability({report,items:[]});
+const cashReport=forecastCashFlow({report:reconcile({...input,asOf:'2026-12-31'})});
+const evaluation=evaluateCashFlowForecast({report:reconcile({...input,asOf:'2026-12-31'})});
+const multi=reconcileCurrencies({orders:[{...order,currency:'IDR'}],events:[{...event,currency:'IDR'}],currencyScales:{IDR:0}});
+const excel: Uint8Array=writeExcelReport([order],['market','shop','order_id','date','gross']);
+console.log(bankReport.summary.matched,tariffReport.summary.orders,settlementReport.summary.schedules,profitReport.complete,cashReport.summary.eligibleOrders,evaluation,multi.ledgers.length,excel.length,typeof readExcelReport,typeof mapERPJournal);

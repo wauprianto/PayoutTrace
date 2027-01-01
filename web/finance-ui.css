@@ -1,0 +1,19 @@
+.fin-hub{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.fin-tile{display:flex;text-align:start;flex-direction:column;gap:8px;padding:18px;background:var(--surface,#fff);color:inherit;border:1px solid var(--line,#b9c6d6);border-radius:14px;min-height:126px;cursor:pointer}
+.fin-tile:hover,.fin-tile:focus-visible{outline:2px solid var(--accent,#245ed6);outline-offset:2px}
+.fin-tile strong{font-size:1rem}.fin-tile span{font-size:.86rem;line-height:1.5}.fin-tile small{display:flex;align-items:center;gap:5px;font-weight:700;margin-top:auto}
+.fin-form textarea{width:100%;box-sizing:border-box;min-height:145px;background:var(--surface,#fff);color:inherit;border:1px solid var(--line,#9caac1);padding:10px;border-radius:9px;font:12px/1.5 ui-monospace,monospace;resize:vertical}
+.fin-table td{max-width:250px;overflow-wrap:anywhere}
+#fin-result{margin-top:20px;min-width:0}#fin-result .scroll{max-height:460px}#fin-result h3{margin-top:18px}
+@media(max-width:620px){.fin-hub{grid-template-columns:1fr}.fin-tile{min-height:100px}}
+.fin-csv-row{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line,#ccd5df);padding:8px 0}.fin-csv-row label{flex:1;min-width:0}
+.fin-form details{border:1px solid var(--line,#ccd5df);padding:12px;border-radius:10px;margin:12px 0}.fin-form summary{cursor:pointer;font-weight:650}
+@media(max-width:620px){.fin-csv-row{flex-wrap:wrap}.fin-csv-row label{flex-basis:100%}}
+.fin-chart{padding:14px;border:1px solid var(--line,#ccd5df);border-radius:12px;margin:12px 0}.fin-bar{display:grid;grid-template-columns:92px minmax(30px,1fr) auto;gap:8px;align-items:center;font-size:12px;margin-top:7px}.fin-bar-track{height:12px;border-radius:8px;background:#70839c26;overflow:hidden}.fin-bar-track div{height:100%;border-radius:8px;background:#247fc0}.fin-bar b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.fin-tile{white-space:normal;overflow-wrap:anywhere}
+.fin-form textarea{background:var(--field,var(--surface,#fff))}
+[data-theme=dark] .fin-bar-track div{background:var(--accent)}
+dialog.fin-dialog{width:min(900px,calc(100% - 32px));max-width:none}
+.fin-tile{font-weight:400;min-height:120px;padding:15px}.fin-tile strong{font-weight:680}.fin-tile span{font-weight:400;color:var(--sub)}
+@media(min-width:850px){.fin-hub{grid-template-columns:repeat(2,minmax(0,1fr))}.fin-tile{min-height:116px}}
+@media(max-width:620px){dialog.fin-dialog{width:calc(100% - 16px);max-width:none}.fin-tile{min-height:96px}}
