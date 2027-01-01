@@ -102,3 +102,10 @@ and manifest separately in protected storage.
 ## Support the project
 
 ERP teams, accounting vendors, sellers and omnichannel platforms can contribute anonymized format specifications, synthetic fixtures or [sponsor maintenance](https://github.com/sponsors/wauprianto). High-value work includes versioned report mappings and documented refund cases. See [contribution guidelines](CONTRIBUTING.md). Licensed under [MIT](LICENSE).
+
+### Unreleased workspace candidate
+The isolated candidate adds separate local finance, analytics and exchange SDK
+subpaths and a dual-theme offline workspace. See [financial workspace](docs/financial-workspace.md),
+[finance tools](docs/finance-tools.md), [analytics](docs/analytics.md), and
+[Excel/ERP](docs/excel-erp.md). These changes are not part of the published alpha.
+Synthetic adapter checks are not evidence of compatibility with current real merchant exports.

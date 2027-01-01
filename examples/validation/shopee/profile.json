@@ -1,0 +1,47 @@
+{
+  "orders": {
+    "delimiter": ",",
+    "date": "iso",
+    "money": "integer",
+    "map": {
+      "shop": "seller_code",
+      "order_id": "order_number",
+      "date": "order_day",
+      "gross": "seller_gross_idr",
+      "admin": "est_admin_idr",
+      "service": "est_service_idr",
+      "shipping": "est_shipping_idr",
+      "other": "est_other_idr"
+    },
+    "defaults": {
+      "market": "Shopee",
+      "currency": "IDR"
+    }
+  },
+  "events": {
+    "delimiter": ",",
+    "date": "iso",
+    "money": "integer",
+    "map": {
+      "shop": "seller_code",
+      "order_id": "order_number",
+      "date": "statement_day",
+      "event_id": "statement_line",
+      "kind": "transaction_type",
+      "amount": "net_idr",
+      "admin": "admin_idr",
+      "service": "service_idr",
+      "shipping": "shipping_idr",
+      "other": "other_idr"
+    },
+    "defaults": {
+      "market": "Shopee",
+      "currency": "IDR"
+    },
+    "kinds": {
+      "Settlement": "payout",
+      "Refund": "refund",
+      "Clawback": "debit"
+    }
+  }
+}

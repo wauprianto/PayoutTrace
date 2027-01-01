@@ -12,6 +12,18 @@
     "./odoo": {
       "types": "./src/odoo.d.ts",
       "default": "./src/odoo.js"
+    },
+    "./finance": {
+      "types": "./src/finance.d.ts",
+      "default": "./src/finance.js"
+    },
+    "./analytics": {
+      "types": "./src/analytics.d.ts",
+      "default": "./src/analytics.js"
+    },
+    "./exchange": {
+      "types": "./src/exchange.d.ts",
+      "default": "./src/exchange.js"
     }
   },
   "bin": {

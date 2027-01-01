@@ -88,6 +88,7 @@ jobs:
           python -m pip install playwright==1.62.0
           python -m playwright install --with-deps chromium
           python test/browser.py
+          python test/financial-browser.py
 
   windows-launcher:
     runs-on: windows-latest

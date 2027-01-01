@@ -1,0 +1,47 @@
+{
+  "orders": {
+    "delimiter": ";",
+    "date": "dmy",
+    "money": "id",
+    "map": {
+      "shop": "Toko",
+      "order_id": "ID Pesanan",
+      "date": "Tanggal Pesanan",
+      "gross": "Hak Bruto",
+      "admin": "Est Admin",
+      "service": "Est Layanan",
+      "shipping": "Est Kirim",
+      "other": "Est Lain"
+    },
+    "defaults": {
+      "market": "TikTok Shop",
+      "currency": "IDR"
+    }
+  },
+  "events": {
+    "delimiter": ";",
+    "date": "dmy",
+    "money": "id",
+    "map": {
+      "shop": "Toko",
+      "order_id": "ID Pesanan",
+      "date": "Tanggal Mutasi",
+      "event_id": "ID Baris",
+      "kind": "Tipe",
+      "amount": "Dana Neto",
+      "admin": "Admin",
+      "service": "Layanan",
+      "shipping": "Kirim",
+      "other": "Lain"
+    },
+    "defaults": {
+      "market": "TikTok Shop",
+      "currency": "IDR"
+    },
+    "kinds": {
+      "Pencairan": "payout",
+      "Refund": "refund",
+      "Tarik": "debit"
+    }
+  }
+}

@@ -82,3 +82,10 @@ Manifest bukan tanda tangan digital dan tidak menggantikan pemeriksaan
 pembukuan; simpan sumber asli dan manifest di lokasi terlindungi.
 
 Tim ERP, pengembang software akuntansi, seller, dan platform omnichannel bisa menyumbang contoh sintetis atau [mendukung pemeliharaan](https://github.com/sponsors/wauprianto). Jangan mengunggah data toko atau kredensial asli. Lisensi [MIT](LICENSE).
+
+### Kandidat ruang kerja (belum dirilis)
+Kandidat terisolasi menambahkan modul finansial, analitik, pertukaran Excel/ERP,
+dan ruang kerja offline dua tema. Lihat [panduan ruang kerja](docs/financial-workspace.md),
+[perangkat finansial](docs/finance-tools.md), [analitik](docs/analytics.md), dan
+[Excel/ERP](docs/excel-erp.md). Perubahan belum termasuk dalam alpha yang diterbitkan.
+Pengujian adapter sintetis bukan bukti kompatibilitas laporan marketplace aktual.

@@ -1,0 +1,494 @@
+{
+  "orders": [
+    {
+      "market": "Shopee",
+      "shop": "Synthetic Shop",
+      "order_id": "H1",
+      "date": "2026-12-01",
+      "gross": 100000,
+      "admin": 5000,
+      "service": 0,
+      "shipping": 0,
+      "other": 0
+    },
+    {
+      "market": "Shopee",
+      "shop": "Synthetic Shop",
+      "order_id": "H2",
+      "date": "2026-12-04",
+      "gross": 100000,
+      "admin": 5000,
+      "service": 0,
+      "shipping": 0,
+      "other": 0
+    },
+    {
+      "market": "Shopee",
+      "shop": "Synthetic Shop",
+      "order_id": "H3",
+      "date": "2026-12-07",
+      "gross": 100000,
+      "admin": 5000,
+      "service": 0,
+      "shipping": 0,
+      "other": 0
+    },
+    {
+      "market": "Shopee",
+      "shop": "Synthetic Shop",
+      "order_id": "H4",
+      "date": "2026-12-10",
+      "gross": 100000,
+      "admin": 5000,
+      "service": 0,
+      "shipping": 0,
+      "other": 0
+    },
+    {
+      "market": "Shopee",
+      "shop": "Synthetic Shop",
+      "order_id": "H5",
+      "date": "2026-12-13",
+      "gross": 100000,
+      "admin": 5000,
+      "service": 0,
+      "shipping": 0,
+      "other": 0
+    },
+    {
+      "market": "Shopee",
+      "shop": "Synthetic Shop",
+      "order_id": "H6",
+      "date": "2026-12-16",
+      "gross": 100000,
+      "admin": 5000,
+      "service": 0,
+      "shipping": 0,
+      "other": 0
+    },
+    {
+      "market": "Shopee",
+      "shop": "Synthetic Shop",
+      "order_id": "H7",
+      "date": "2026-12-19",
+      "gross": 100000,
+      "admin": 5000,
+      "service": 0,
+      "shipping": 0,
+      "other": 0
+    },
+    {
+      "market": "Shopee",
+      "shop": "Synthetic Shop",
+      "order_id": "H8",
+      "date": "2026-12-22",
+      "gross": 100000,
+      "admin": 5000,
+      "service": 0,
+      "shipping": 0,
+      "other": 0
+    },
+    {
+      "market": "Shopee",
+      "shop": "Synthetic Shop",
+      "order_id": "P1",
+      "date": "2026-12-29",
+      "gross": 100000,
+      "admin": 5000,
+      "service": 0,
+      "shipping": 0,
+      "other": 0
+    },
+    {
+      "market": "Shopee",
+      "shop": "Synthetic Shop",
+      "order_id": "P2",
+      "date": "2026-12-30",
+      "gross": 120000,
+      "admin": 6000,
+      "service": 0,
+      "shipping": 0,
+      "other": 0
+    },
+    {
+      "market": "Shopee",
+      "shop": "Synthetic Shop",
+      "order_id": "P3",
+      "date": "2026-12-20",
+      "gross": 80000,
+      "admin": 4000,
+      "service": 0,
+      "shipping": 0,
+      "other": 0
+    },
+    {
+      "market": "TikTok Shop",
+      "shop": "Different Synthetic Shop",
+      "order_id": "P4",
+      "date": "2026-12-31",
+      "gross": 100000,
+      "admin": 5000,
+      "service": 0,
+      "shipping": 0,
+      "other": 0
+    },
+    {
+      "market": "Shopee",
+      "shop": "Synthetic Shop",
+      "order_id": "P5",
+      "date": "2026-12-31",
+      "gross": 100000,
+      "admin": 5000,
+      "service": 0,
+      "shipping": 0,
+      "other": 0
+    },
+    {
+      "market": "Shopee",
+      "shop": "Synthetic Shop",
+      "order_id": "SHORT",
+      "date": "2026-12-28",
+      "gross": 100000,
+      "admin": 5000,
+      "service": 0,
+      "shipping": 0,
+      "other": 0
+    },
+    {
+      "market": "Shopee",
+      "shop": "Synthetic Shop",
+      "order_id": "REFUND",
+      "date": "2026-12-24",
+      "gross": 100000,
+      "admin": 5000,
+      "service": 0,
+      "shipping": 0,
+      "other": 0
+    }
+  ],
+  "events": [
+    {
+      "market": "Shopee",
+      "shop": "Synthetic Shop",
+      "order_id": "H1",
+      "event_id": "H1-payout",
+      "date": "2026-12-03",
+      "kind": "payout",
+      "amount": 95000,
+      "admin": 5000,
+      "service": 0,
+      "shipping": 0,
+      "other": 0
+    },
+    {
+      "market": "Shopee",
+      "shop": "Synthetic Shop",
+      "order_id": "H2",
+      "event_id": "H2-payout",
+      "date": "2026-12-06",
+      "kind": "payout",
+      "amount": 95000,
+      "admin": 5000,
+      "service": 0,
+      "shipping": 0,
+      "other": 0
+    },
+    {
+      "market": "Shopee",
+      "shop": "Synthetic Shop",
+      "order_id": "H3",
+      "event_id": "H3-payout",
+      "date": "2026-12-09",
+      "kind": "payout",
+      "amount": 95000,
+      "admin": 5000,
+      "service": 0,
+      "shipping": 0,
+      "other": 0
+    },
+    {
+      "market": "Shopee",
+      "shop": "Synthetic Shop",
+      "order_id": "H4",
+      "event_id": "H4-payout",
+      "date": "2026-12-13",
+      "kind": "payout",
+      "amount": 95000,
+      "admin": 5000,
+      "service": 0,
+      "shipping": 0,
+      "other": 0
+    },
+    {
+      "market": "Shopee",
+      "shop": "Synthetic Shop",
+      "order_id": "H5",
+      "event_id": "H5-payout",
+      "date": "2026-12-16",
+      "kind": "payout",
+      "amount": 95000,
+      "admin": 5000,
+      "service": 0,
+      "shipping": 0,
+      "other": 0
+    },
+    {
+      "market": "Shopee",
+      "shop": "Synthetic Shop",
+      "order_id": "H6",
+      "event_id": "H6-payout",
+      "date": "2026-12-18",
+      "kind": "payout",
+      "amount": 95000,
+      "admin": 5000,
+      "service": 0,
+      "shipping": 0,
+      "other": 0
+    },
+    {
+      "market": "Shopee",
+      "shop": "Synthetic Shop",
+      "order_id": "H7",
+      "event_id": "H7-payout",
+      "date": "2026-12-21",
+      "kind": "payout",
+      "amount": 95000,
+      "admin": 5000,
+      "service": 0,
+      "shipping": 0,
+      "other": 0
+    },
+    {
+      "market": "Shopee",
+      "shop": "Synthetic Shop",
+      "order_id": "H8",
+      "event_id": "H8-payout",
+      "date": "2026-12-25",
+      "kind": "payout",
+      "amount": 95000,
+      "admin": 5000,
+      "service": 0,
+      "shipping": 0,
+      "other": 0
+    },
+    {
+      "market": "Shopee",
+      "shop": "Synthetic Shop",
+      "order_id": "SHORT",
+      "event_id": "SHORT-payout",
+      "date": "2026-12-30",
+      "kind": "payout",
+      "amount": 90000,
+      "admin": 5000,
+      "service": 0,
+      "shipping": 0,
+      "other": 0
+    },
+    {
+      "market": "Shopee",
+      "shop": "Synthetic Shop",
+      "order_id": "REFUND",
+      "event_id": "REFUND-payout",
+      "date": "2026-12-26",
+      "kind": "payout",
+      "amount": 95000,
+      "admin": 5000,
+      "service": 0,
+      "shipping": 0,
+      "other": 0
+    },
+    {
+      "market": "Shopee",
+      "shop": "Synthetic Shop",
+      "order_id": "REFUND",
+      "event_id": "REFUND-refund",
+      "date": "2026-12-28",
+      "kind": "refund",
+      "amount": 20000,
+      "admin": 0,
+      "service": 0,
+      "shipping": 0,
+      "other": 0
+    },
+    {
+      "market": "Shopee",
+      "shop": "Synthetic Shop",
+      "order_id": "REFUND",
+      "event_id": "REFUND-debit",
+      "date": "2026-12-28",
+      "kind": "debit",
+      "amount": 20000,
+      "admin": 0,
+      "service": 0,
+      "shipping": 0,
+      "other": 0
+    }
+  ],
+  "items": [
+    {
+      "market": "Shopee",
+      "shop": "Synthetic Shop",
+      "order_id": "H1",
+      "sku": "DEMO-A",
+      "quantity": 2,
+      "gross": 100000,
+      "unit_cost": 20000,
+      "returned_quantity": 0
+    },
+    {
+      "market": "Shopee",
+      "shop": "Synthetic Shop",
+      "order_id": "H2",
+      "sku": "DEMO-A",
+      "quantity": 2,
+      "gross": 100000,
+      "unit_cost": 20000,
+      "returned_quantity": 0
+    },
+    {
+      "market": "Shopee",
+      "shop": "Synthetic Shop",
+      "order_id": "H3",
+      "sku": "DEMO-A",
+      "quantity": 2,
+      "gross": 100000,
+      "unit_cost": 20000,
+      "returned_quantity": 0
+    },
+    {
+      "market": "Shopee",
+      "shop": "Synthetic Shop",
+      "order_id": "H4",
+      "sku": "DEMO-A",
+      "quantity": 2,
+      "gross": 100000,
+      "unit_cost": 20000,
+      "returned_quantity": 0
+    },
+    {
+      "market": "Shopee",
+      "shop": "Synthetic Shop",
+      "order_id": "H5",
+      "sku": "DEMO-A",
+      "quantity": 2,
+      "gross": 100000,
+      "unit_cost": 20000,
+      "returned_quantity": 0
+    },
+    {
+      "market": "Shopee",
+      "shop": "Synthetic Shop",
+      "order_id": "H6",
+      "sku": "DEMO-A",
+      "quantity": 2,
+      "gross": 100000,
+      "unit_cost": 20000,
+      "returned_quantity": 0
+    },
+    {
+      "market": "Shopee",
+      "shop": "Synthetic Shop",
+      "order_id": "H7",
+      "sku": "DEMO-A",
+      "quantity": 2,
+      "gross": 100000,
+      "unit_cost": 20000,
+      "returned_quantity": 0
+    },
+    {
+      "market": "Shopee",
+      "shop": "Synthetic Shop",
+      "order_id": "H8",
+      "sku": "DEMO-A",
+      "quantity": 2,
+      "gross": 100000,
+      "unit_cost": 20000,
+      "returned_quantity": 0
+    },
+    {
+      "market": "Shopee",
+      "shop": "Synthetic Shop",
+      "order_id": "P1",
+      "sku": "DEMO-A",
+      "quantity": 2,
+      "gross": 100000,
+      "unit_cost": 20000,
+      "returned_quantity": 0
+    },
+    {
+      "market": "Shopee",
+      "shop": "Synthetic Shop",
+      "order_id": "P2",
+      "sku": "DEMO-A",
+      "quantity": 2,
+      "gross": 120000,
+      "unit_cost": 20000,
+      "returned_quantity": 0
+    },
+    {
+      "market": "Shopee",
+      "shop": "Synthetic Shop",
+      "order_id": "P3",
+      "sku": "DEMO-A",
+      "quantity": 2,
+      "gross": 80000,
+      "unit_cost": 20000,
+      "returned_quantity": 0
+    },
+    {
+      "market": "TikTok Shop",
+      "shop": "Different Synthetic Shop",
+      "order_id": "P4",
+      "sku": "DEMO-A",
+      "quantity": 2,
+      "gross": 100000,
+      "unit_cost": 20000,
+      "returned_quantity": 0
+    },
+    {
+      "market": "Shopee",
+      "shop": "Synthetic Shop",
+      "order_id": "P5",
+      "sku": "DEMO-A",
+      "quantity": 2,
+      "gross": 100000,
+      "unit_cost": 20000,
+      "returned_quantity": 0
+    },
+    {
+      "market": "Shopee",
+      "shop": "Synthetic Shop",
+      "order_id": "SHORT",
+      "sku": "DEMO-A",
+      "quantity": 2,
+      "gross": 100000,
+      "unit_cost": 20000,
+      "returned_quantity": 0
+    },
+    {
+      "market": "Shopee",
+      "shop": "Synthetic Shop",
+      "order_id": "REFUND",
+      "sku": "DEMO-B",
+      "quantity": 2,
+      "gross": 100000,
+      "unit_cost": 20000,
+      "returned_quantity": 1
+    }
+  ],
+  "dueDates": [
+    {
+      "market": "Shopee",
+      "shop": "Synthetic Shop",
+      "order_id": "P1",
+      "due_date": "2027-01-03"
+    },
+    {
+      "market": "Shopee",
+      "shop": "Synthetic Shop",
+      "order_id": "P5",
+      "due_date": "2027-02-01"
+    }
+  ],
+  "asOf": "2026-12-31"
+}
