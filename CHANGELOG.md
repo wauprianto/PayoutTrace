@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0-alpha.2 — TraceFlow UI alpha (2027-01-02 WIB)
+
+- Guided single-Studio workflow: import, mapping, review and report controls, exact scope-aware review counts, responsive ledger and transaction evidence.
+- Navy/ice-blue light and dark palettes, desktop/mobile navigation, bounded CSS 3D perspective, viewport-triggered fund-flow reveal, and reduced-motion support.
+- No changes to whole-IDR reconciliation calculations, JS/TS or Python APIs, or data storage contract. Version alignment only for SDKs.
+- Local automated and hosted CI verification; no real marketplace, beta, or physical-device certification claim. See [TraceFlow release notes](docs/releases/0.3.0-alpha.2.md).
+
 ## 0.3.0-alpha.1 — published alpha (2027-01-02 WIB)
 
 - Unified offline Studio with the same workspace in light and dark themes, responsive reconciliation table and receipt inspector.

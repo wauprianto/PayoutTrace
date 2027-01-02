@@ -1,9 +1,11 @@
 # Validation status / Status validasi
 
-**Release:** [0.3.0-alpha.1 / Python 0.3.0a1](releases/0.3.0-alpha.1.md).
+**Previous verified release:** [0.3.0-alpha.1 / Python 0.3.0a1](releases/0.3.0-alpha.1.md).
 **Evidence snapshot:** 2 January 2027 (WIB). Source tag `fd414ccca17cefaaf88c8d760ccce66301ece0e9`;
 documentation main `d85c6a47b177513032219f95fbab85ad83f5b669`.
 Published alpha, not yet beta or certified production accounting.
+
+**TraceFlow source version 0.3.0-alpha.2:** UI-only extension of the alpha, with [main CI 11/11](https://github.com/wauprianto/PayoutTrace/actions/runs/53237581834) including new workflow, mobile, selection and motion regression. SDK/core calculations are unchanged. See [versioned release notes](releases/0.3.0-alpha.2.md) for publication status. The previous evidence below remains dated, not newly claimed for real marketplace data.
 
 ## What has actually been tested
 

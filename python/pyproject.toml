@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "payouttrace"
-version = "0.3.0a1"
+version = "0.3.0a2"
 description = "Offline marketplace payout reconciliation for whole Indonesian rupiah"
 readme = "README.md"
 requires-python = ">=3.10"

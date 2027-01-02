@@ -1,7 +1,6 @@
 # TraceFlow — guided reconciliation workspace / Ruang kerja rekonsiliasi
 
-**Unreleased UI candidate.** This design applies the owner's TraceFlow
-reference. It does not change the version or announce a published release.
+**TraceFlow UI (source version 0.3.0-alpha.2).** This design applies the owner's TraceFlow reference. The versioned release and registry pages establish publication status; the core engine/API remains unchanged.
 
 ## English
 

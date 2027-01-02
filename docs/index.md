@@ -1,6 +1,6 @@
 # Documentation / Dokumentasi PayoutTrace
 
-The current published release is **0.3.0-alpha.1 / Python 0.3.0a1**.
+Source version **0.3.0-alpha.2 / Python 0.3.0a2** introduces TraceFlow. Check its [release notes](releases/0.3.0-alpha.2.md) for distribution; the previous verified alpha is preserved.
 All public examples are synthetic. This is an alpha, not production accounting
 certification and not real marketplace format certification.
 
@@ -10,7 +10,7 @@ certification and not real marketplace format certification.
 - [Studio preview / tampilan](studio-preview.md)
 - [Released versions, checksums and platform status](distribution.md)
 - [Validation matrix / matriks bukti](validation-status.md)
-- [Current release evidence](releases/0.3.0-alpha.1.md)
+- [TraceFlow release notes](releases/0.3.0-alpha.2.md) · [Previous release evidence](releases/0.3.0-alpha.1.md)
 
 ## Technical reference / Referensi teknis
 
@@ -30,4 +30,4 @@ certification and not real marketplace format certification.
 
 Previous dated test reports ([financial workspace](reference-candidate-validation.md),
 [Studio](unified-studio-verification.md)) are historical technical evidence,
-not current publication status. For release state use [current release notes](releases/0.3.0-alpha.1.md).
+not current publication status. For release state use [versioned release notes](releases/0.3.0-alpha.2.md).

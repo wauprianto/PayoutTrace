@@ -4,18 +4,20 @@
 
 PayoutTrace is an open-source reconciliation engine and offline financial workspace. It helps marketplace sellers, e-commerce operations teams, analysts, and ERP developers investigate differences between expected seller entitlement and received settlement, down to an individual order and statement line.
 
-[![GitHub pre-release](https://img.shields.io/badge/alpha-0.3.0--alpha.1-blue)](https://github.com/wauprianto/PayoutTrace/releases/tag/v0.3.0-alpha.1)
+[![GitHub pre-release](https://img.shields.io/badge/alpha-0.3.0--alpha.2-blue)](https://github.com/wauprianto/PayoutTrace/releases/tag/v0.3.0-alpha.2)
 [![CI](https://github.com/wauprianto/PayoutTrace/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wauprianto/PayoutTrace/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Sponsor](https://img.shields.io/badge/support-GitHub%20Sponsors-ea4aaa)](https://github.com/sponsors/wauprianto)
 
-[**Download offline Studio**](https://github.com/wauprianto/PayoutTrace/releases/download/v0.3.0-alpha.1/PayoutTrace.html) · [Bahasa Indonesia](README.id.md) · [Quick start](docs/getting-started.md) · [Docs](docs/index.md) · [Validation evidence](docs/validation-status.md) · [Support the project](docs/sponsorship.md)
+[**Download offline Studio**](https://github.com/wauprianto/PayoutTrace/releases/download/v0.3.0-alpha.2/PayoutTrace.html) · [Bahasa Indonesia](README.id.md) · [Quick start](docs/getting-started.md) · [Docs](docs/index.md) · [Validation evidence](docs/validation-status.md) · [Support the project](docs/sponsorship.md)
 
-![Unified PayoutTrace Studio: local synthetic order reconciliation, gross composition, review table and order-level receipt](media/studio-desktop-light.png)
+![Unified PayoutTrace Studio: local synthetic order reconciliation, gross composition, review table and order-level receipt](media/traceflow-desktop-light.png)
 
-*Actual Unified Studio preview, captured 1 January 2027 before the 0.3 alpha release. All 12,450 orders and shop labels shown are synthetic. The released Studio retains this layout; no merchant data is displayed. [Dark and mobile views](docs/studio-preview.md).*
+*Actual TraceFlow Studio source build for 0.3.0-alpha.2, captured 2 January 2027. All 12,450 orders and shop labels shown are synthetic. [Dark and mobile views](docs/studio-preview.md).*
 
 > **Release status: public alpha, not production accounting software.** Core and extended functionality have automated and synthetic verification. Current Shopee, Tokopedia and TikTok Shop seller exports, real bank statement compatibility and independent user acceptance are not yet validated. PayoutTrace flags evidence for investigation, not a finding of fraud, certified loss or accounting opinion.
+
+**Source version 0.3.0-alpha.2.** Check the versioned release page and registries for publication and checksums; [previous verified alpha](docs/releases/0.3.0-alpha.1.md) remains immutable. TraceFlow changes the offline Studio UI, not accounting formulas.
 
 ## Why PayoutTrace?
 
@@ -25,17 +27,17 @@ A single settlement total can hide offsetting short payments, duplicated payouts
 - **Local-first:** offline HTML, SDKs and CLI do not require a marketplace account or cloud database. Export or save a workspace only when you choose to; protect every real report and manifest.
 - **Integration without lock-in:** MIT-licensed JavaScript, TypeScript declarations, Python reconciliation SDK and optional read-only ERP routes. New financial modules are JS/TS only.
 
-## Try the verified alpha
+## Try TraceFlow alpha
 
-| Path | Start here | Verified status |
+| Path | Start here | Distribution path |
 | --- | --- | --- |
-| Offline Studio | [HTML and SHA256SUMS.txt](https://github.com/wauprianto/PayoutTrace/releases/tag/v0.3.0-alpha.1) | Browser-ready, no installation |
+| Offline Studio | [HTML and SHA256SUMS.txt](https://github.com/wauprianto/PayoutTrace/releases/tag/v0.3.0-alpha.2) | Browser-ready, no installation |
 | Windows | Same release, portable x64/ARM64 launchers | Hosted CI passed; unsigned, no physical-device claim |
-| Node 20+ / TypeScript | `npm install payouttrace@0.3.0-alpha.1` | [npm with signed provenance](https://www.npmjs.com/package/payouttrace/v/0.3.0-alpha.1) |
-| Python 3.10+ | `python -m pip install payouttrace==0.3.0a1` | [PyPI alpha](https://pypi.org/project/payouttrace/0.3.0a1/) |
-| Container | `ghcr.io/wauprianto/payouttrace:0.3.0-alpha.1` | [GHCR](https://github.com/wauprianto/PayoutTrace/pkgs/container/payouttrace), AMD64/ARM64 manifests |
+| Node 20+ / TypeScript | `npm install payouttrace@0.3.0-alpha.2` | [npm with signed provenance](https://www.npmjs.com/package/payouttrace/v/0.3.0-alpha.2) |
+| Python 3.10+ | `python -m pip install payouttrace==0.3.0a2` | [PyPI alpha](https://pypi.org/project/payouttrace/0.3.0a2/) |
+| Container | `ghcr.io/wauprianto/payouttrace:0.3.0-alpha.2` | [GHCR](https://github.com/wauprianto/PayoutTrace/pkgs/container/payouttrace), AMD64/ARM64 target |
 
-Download the HTML and checksum, compare SHA-256, then open the file directly in a modern browser. Do not bypass warnings to run an unsigned executable. The demo is synthetic. To build from the [tagged source](https://github.com/wauprianto/PayoutTrace/archive/refs/tags/v0.3.0-alpha.1.zip) with Node 20+:
+Download the HTML and checksum, compare SHA-256, then open the file directly in a modern browser. Do not bypass warnings to run an unsigned executable. The demo is synthetic. To build from the [tagged source](https://github.com/wauprianto/PayoutTrace/archive/refs/tags/v0.3.0-alpha.2.zip) with Node 20+:
 
 ```sh
 node scripts/build.js
@@ -107,9 +109,9 @@ The table groups **12 implemented capabilities**. The extended functions are in 
 
 - **147 automated tests** across Node (99), Python (28), packaging (11) and local Odoo logic (9).
 - **510/510 synthetic adapter assertions**, not 510 real transactions or verified marketplace formats.
-- [Main release CI: 11/11 jobs passed](https://github.com/wauprianto/PayoutTrace/actions/runs/53215451375), including Chromium browser tests, Windows/macOS/Linux paths and Python 3.10/3.12/3.14. Browser viewport emulation is not physical device certification.
-- The independently installed npm and PyPI packages reproduced the same 12,450-order synthetic demo and six manifest checksums per CLI. Unexplained absolute residual: Rp3,750,000; neither this figure nor the demo represents a real seller.
-- [Eight release files and registry verification](docs/releases/0.3.0-alpha.1.md), including exact package bytes and versioned container manifests.
+- [TraceFlow main CI: 11/11 jobs passed](https://github.com/wauprianto/PayoutTrace/actions/runs/53237581834), including Chromium, Windows/macOS/Linux and Python 3.10/3.12/3.14. Browser viewport emulation is not physical-device certification.
+- Previous alpha registry installs reproduced the same 12,450-order synthetic demo and six manifest checksums per CLI. TraceFlow retains the engine; Rp3,750,000 is a synthetic residual, not actual seller data.
+- [TraceFlow release notes](docs/releases/0.3.0-alpha.2.md) · [Previous alpha artifact evidence](docs/releases/0.3.0-alpha.1.md).
 
 No external pilot user or real vendor compatibility is claimed. Consult the [validation matrix](docs/validation-status.md) for what is not yet verified.
 
@@ -123,13 +125,13 @@ If you work with marketplace statements, ERP, finance operations, or data engine
 
 ## Distribution notes
 
-The npm `next` tag points to 0.3.0-alpha.1; `latest` remains the previous 0.2 alpha, not a stable release. Pin your version. For a local-only container:
+Alpha releases are published to the npm next tag; pin the exact version. The latest tag remains the earlier 0.2 alpha, not a stable release. For a local-only container:
 
 ```sh
-docker pull ghcr.io/wauprianto/payouttrace:0.3.0-alpha.1
-docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/wauprianto/payouttrace:0.3.0-alpha.1
+docker pull ghcr.io/wauprianto/payouttrace:0.3.0-alpha.2
+docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/wauprianto/payouttrace:0.3.0-alpha.2
 ```
 
-Open http://127.0.0.1:8080. Do not expose the port publicly. The public image manifest is verified; fresh public runtime was not independently tested. The [Homebrew owner tap](https://github.com/wauprianto/homebrew-payouttrace) still serves 0.2 alpha (macOS ARM64 tested); WinGet, Docker Hub, Odoo Apps and Zenodo are not published for 0.3 alpha. [Distribution details](docs/distribution.md).
+Open http://127.0.0.1:8080. Do not expose the port publicly. Check the versioned image availability and digest; fresh public runtime is not independently certified. The [Homebrew owner tap](https://github.com/wauprianto/homebrew-payouttrace) still serves 0.2 alpha (macOS ARM64 tested); WinGet, Docker Hub, Odoo Apps and Zenodo are not published for 0.3 alpha. [Distribution details](docs/distribution.md).
 
 Maintained by [Prianto Sanema Wau](https://github.com/wauprianto) · [MIT License](LICENSE) · [Citation](CITATION.cff)

@@ -5,7 +5,7 @@ type: software
 authors:
   - family-names: Wau
     given-names: Prianto Sanema
-version: 0.3.0-alpha.1
+version: 0.3.0-alpha.2
 license: MIT
 repository-code: https://github.com/wauprianto/PayoutTrace
 abstract: "Offline marketplace payout reconciliation, financial audit and reporting for whole Indonesian rupiah ledgers."

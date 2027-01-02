@@ -1,4 +1,14 @@
-# Unified Studio preview / Pratinjau Unified Studio
+# TraceFlow Studio preview / Pratinjau TraceFlow Studio
+
+Actual source build 0.3.0-alpha.2 (2 January 2027 WIB), synthetic only. [TraceFlow behavior](traceflow.md) and [release destinations](releases/0.3.0-alpha.2.md).
+
+![TraceFlow desktop light](../media/traceflow-desktop-light.png)
+
+![TraceFlow desktop dark](../media/traceflow-desktop-dark.png)
+
+![TraceFlow mobile viewport](../media/traceflow-mobile-light.png)
+
+## Historical Unified Studio — 0.3.0-alpha.1
 
 Screenshots from the approved actual offline Studio, captured on 1 January 2027
 before release 0.3.0-alpha.1. The final release preserves the layout and feature
@@ -27,6 +37,3 @@ viewport and browser test boundaries. [Download and try the published alpha](htt
 rilis. Seluruh angka dan identitas adalah simulasi. Mode mobile berupa emulasi;
 bukan sertifikasi perangkat fisik. Uji dengan data sintetis dahulu.
 
-## Unreleased TraceFlow candidate / Kandidat TraceFlow belum dirilis
-
-See [TraceFlow](traceflow.md) for the selected guided-workspace design and behavior. The published alpha remains unchanged until a new release is approved.

@@ -1,13 +1,17 @@
 # Distribution / Distribusi
 
 PayoutTrace is an **offline, whole-IDR reconciliation engine and viewer**. This
-document describes the current **0.3.0-alpha.1 / Python 0.3.0a1 published alpha** and preserves the previous alpha's historical verification. Neither is a stable or certified accounting product.
+document describes the **TraceFlow 0.3.0-alpha.2 / Python 0.3.0a2 source version** and preserves the previous alpha's historical verification. Neither is a stable or certified accounting product.
 The repository contains build and platform templates; those files are not
 evidence of a published package. Do not advertise a registry, DOI, marketplace
 addon, stable production claim, or signed Windows binary until that target has
 been approved and verified independently.
 
-## Current verified release (2 January 2027 WIB)
+## TraceFlow distribution (0.3.0-alpha.2)
+
+Check [the versioned release and registry links](releases/0.3.0-alpha.2.md) for publication status. GitHub Release / offline HTML, npm, PyPI and GHCR are the existing distribution routes for this alpha. No new Docker Hub, WinGet, Homebrew, Zenodo or Odoo Apps publication is claimed.
+
+## Previous verified release (2 January 2027 WIB)
 
 | Channel | Verified status |
 | --- | --- |
@@ -19,7 +23,7 @@ been approved and verified independently.
 
 **Immutable package metadata:** the published npm and PyPI archives contain the README from the time they were built, which may say “candidate.” The published tag, checksums, registry versions and current repository documentation are the authority for actual status. Do not overwrite or republish the same version to change a description. Update package documentation in a separately approved future release.
 
-Pin current installs: `npm install payouttrace@0.3.0-alpha.1`; `python -m pip install payouttrace==0.3.0a1`; `docker pull ghcr.io/wauprianto/payouttrace:0.3.0-alpha.1`. See the [current release evidence](releases/0.3.0-alpha.1.md). The historical table below preserves the 0.2-alpha evidence; subsequent install examples use the current 0.3 alpha unless explicitly marked otherwise.
+Historical pins for the previous verified alpha: `npm install payouttrace@0.3.0-alpha.1`; `python -m pip install payouttrace==0.3.0a1`; `docker pull ghcr.io/wauprianto/payouttrace:0.3.0-alpha.1`. See the [previous release evidence](releases/0.3.0-alpha.1.md). The historical table below preserves the 0.2-alpha evidence; subsequent install examples below use the TraceFlow version unless explicitly marked otherwise.
 
 ## Historical verified release status (1 January 2027)
 
@@ -54,24 +58,24 @@ application and synthetic examples, runs without Node, and works without a
 network connection. Import and reconciliation happen in the browser; real
 customer reports should not be published in a GitHub issue or CI artifact.
 
-### npm: published alpha
+### npm: TraceFlow alpha
 
-Use Node 20+ and pin the verified pre-release:
+Use Node 20+ and pin the pre-release after verifying registry availability:
 
 ```sh
-npm install payouttrace@0.3.0-alpha.1
+npm install payouttrace@0.3.0-alpha.2
 npx payouttrace demo --out demo-js
 npx payouttrace verify --dir demo-js
 ```
 
-For local package install, download the exact `payouttrace-0.3.0-alpha.1.tgz` asset and verify the checksum before `npm install ./payouttrace-0.3.0-alpha.1.tgz`. The `next` tag points to 0.3 alpha; `latest` remains 0.2 alpha.
+For local package install, download the exact `payouttrace-0.3.0-alpha.2.tgz` asset and verify the checksum before `npm install ./payouttrace-0.3.0-alpha.2.tgz`. The `next` tag points to 0.3 alpha; `latest` remains 0.2 alpha.
 
-### Python: published alpha
+### Python: TraceFlow alpha
 
 Use Python 3.10+ in an isolated virtual environment:
 
 ```sh
-python -m pip install payouttrace==0.3.0a1
+python -m pip install payouttrace==0.3.0a2
 python -m payouttrace demo --out demo-python
 python -m payouttrace verify --dir demo-python
 ```
@@ -84,9 +88,9 @@ Docker serves the **same offline viewer** from a read-only HTTP server. The
 container is not a backend/API/upload service. Use the public, version-pinned GHCR image:
 
 ```sh
-docker pull ghcr.io/wauprianto/payouttrace:0.3.0-alpha.1
+docker pull ghcr.io/wauprianto/payouttrace:0.3.0-alpha.2
 docker run --rm --read-only --cap-drop ALL --security-opt no-new-privileges \
-  -p 127.0.0.1:8080:8080 ghcr.io/wauprianto/payouttrace:0.3.0-alpha.1
+  -p 127.0.0.1:8080:8080 ghcr.io/wauprianto/payouttrace:0.3.0-alpha.2
 ```
 
 Alternatively build locally:
