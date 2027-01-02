@@ -66,12 +66,39 @@ try {
     foreach ($name in $deps[$arch].Keys) {
         $path = Join-Path $archDeps $name
         Assert-Hash $path $deps[$arch][$name]
+        # ARM64 runner images can already have compatible Microsoft framework
+        # packages in use by WebExperience. Do not reinstall those dependencies.
+        # Microsoft's Add-AppxPackage documentation explicitly permits omitting
+        # dependencies already installed for the current user. Keep strict native
+        # architecture, identity, signing and minimum-version checks here, and
+        # let Windows AppX deployment reject any unmet requirement.
+        # https://learn.microsoft.com/en-us/powershell/module/appx/add-appxpackage
+        if ($arch -eq 'arm64') {
+            $parts = $name -split '_'
+            $depName = $parts[0]
+            $depVersion = [Version]$parts[1]
+            $registered = @(Get-AppxPackage -Name $depName -PackageTypeFilter Framework |
+                Where-Object {
+                    $_.Name -ceq $depName -and $_.IsFramework -and
+                    $_.Publisher -ceq 'CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US' -and
+                    $_.Version -ge $depVersion -and
+                    "$($_.Architecture)".ToLowerInvariant() -in @($arch, 'neutral') -and
+                    "$($_.SignatureKind)" -in @('Store', 'System') -and
+                    "$($_.Status)" -eq 'Ok'
+                })
+            if ($registered.Count -gt 0) {
+                Write-Host "Compatible registered Microsoft framework $depName satisfies minimum $depVersion; leave it untouched."
+                continue
+            }
+            Write-Host "No compatible registered signed framework $depName; provide verified dependency package."
+        }
         $depFiles += $path
     }
     # OS AppX deployment checks the publisher/signatures and applicability of both
     # the bundle and dependency packages; let any trust, policy or dependency block fail.
     if (-not ($existing | Where-Object { $_.Version -eq $appVersion })) {
-        $params = @{ Path=$bundle; DependencyPath=$depFiles; ErrorAction='Stop' }
+        $params = @{ Path=$bundle; ErrorAction='Stop' }
+        if ($depFiles.Count -gt 0) { $params.DependencyPath = $depFiles }
         # The signed bundle contains full and stub application packages. Use
         # Microsoft's documented full install selection where the cmdlet supports it.
         if ((Get-Command Add-AppxPackage).Parameters.ContainsKey('StubPackageOption')) {
