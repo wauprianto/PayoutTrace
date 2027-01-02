@@ -40,7 +40,7 @@ Angka pencairan total dapat menyembunyikan kurang bayar yang tertutupi lebih bay
 | CLI Homebrew | `brew install wauprianto/payouttrace/payouttrace` | [Tap pemilik](https://github.com/wauprianto/homebrew-payouttrace); Apple Silicon macOS/Linux x64 teruji, bukan Homebrew Core |
 | Arsip penelitian | [DOI versi](https://doi.org/10.5281/zenodo.25888801) | Arsip source MIT Zenodo, bukan peer review |
 | Odoo 19 ekspor baca-saja | [PayoutTrace Sales Export](https://apps.odoo.com/apps/modules/19.0/payouttrace_odoo) | Modul gratis 19.0.0.2.1, published pada dashboard pemilik; akses anonim belum terverifikasi |
-| WinGet | [PR Microsoft #525480](https://github.com/microsoft/winget-pkgs/pull/525480) | Menunggu review; **belum masuk katalog** |
+| WinGet | [PR Microsoft #525480](https://github.com/microsoft/winget-pkgs/pull/525480) | Khusus penampil Preview. [CLA terpenuhi](https://github.com/microsoft/winget-pkgs/runs/164899093873). Validasi Microsoft masih berjalan, **belum masuk katalog** |
 
 Unduh HTML beserta checksum, periksa SHA-256, lalu buka HTML secara langsung. Jangan melewati peringatan keamanan untuk menjalankan executable yang belum ditandatangani. Demo memakai data buatan. Jika ingin membangun dari [source bertag](https://github.com/wauprianto/PayoutTrace/archive/refs/tags/v0.3.0-alpha.2.zip) dengan Node 20+:
 
