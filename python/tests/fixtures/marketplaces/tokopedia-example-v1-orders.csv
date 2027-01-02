@@ -1,4 +1,0 @@
-shop_code,invoice_ref,ordered_at,gross_idr,fee_admin_est,fee_service_est,fee_shipping_est,fee_other_est
-Demo01,0004,2026-12-30 23:59:59,100000.00,3000.00,2000.00,0.00,0.00
-Demo01,0005,2026-12-30 23:59:59,50000.00,1000.00,0.00,0.00,0.00
-Demo01,0006,2026-12-30 23:59:59,55000.00,0.00,0.00,0.00,0.00

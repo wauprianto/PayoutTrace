@@ -1,8 +1,0 @@
-{
-  "title": "PayoutTrace",
-  "upload_type": "software",
-  "description": "Offline marketplace payout reconciliation, fee and refund tracing, audit and reporting for whole Indonesian rupiah ledgers. Includes synthetic examples; no real customer data.",
-  "creators": [{"name": "Wau, Prianto Sanema"}],
-  "license": "MIT",
-  "keywords": ["financial reconciliation", "marketplace", "audit", "Indonesia"]
-}

@@ -1,7 +1,0 @@
-seller_code,order_number,statement_day,statement_line,transaction_type,net_idr,admin_idr,service_idr,shipping_idr,other_idr
-Demo01,0004,2026-12-31,E01,Settlement,95000,3000,2000,0,0
-Demo01,0004,2027-01-05,E02,Refund,18000,0,0,0,0
-Demo01,0004,2027-01-07,E03,Clawback,18000,0,0,0,0
-Demo01,0004,2027-01-07,E03,Clawback,18000,0,0,0,0
-Demo01,0006,2027-01-01,E04,Settlement,53000,1000,0,0,0
-Demo01,9999,2027-01-07,E05,Settlement,12345,0,0,0,0
