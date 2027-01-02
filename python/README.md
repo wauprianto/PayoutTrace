@@ -31,6 +31,31 @@ python -m payouttrace --version
 These commands install local source rather than the published wheel. Verify the package version against its registry listing. To use a local wheel instead, build from this directory with
 `python -m build` (build tooling is separate from runtime requirements).
 
+## Optional pandas adapter for this checkout
+
+The published `0.3.0a2` wheel predates this adapter. From the repository root in a clean Python environment, run `python -m pip install "./python[pandas]"` to try it. The standard-library API works without pandas.
+
+```python
+from pathlib import Path
+import pandas as pd
+from payouttrace.pandas import reconcile_frames, results_frame
+
+root = Path("python/tests/fixtures")
+orders = pd.read_csv(root / "orders.csv", dtype="string", keep_default_na=False)
+events = pd.concat([pd.read_csv(root / name, dtype="string", keep_default_na=False)
+                    for name in ("november.csv", "december.csv")], ignore_index=True)
+report = reconcile_frames(orders, events, as_of="2026-12-31")
+review = results_frame(report)
+print(review.loc[review.status != "matched", ["order_id", "status", "delta"]])
+print(report["summary"]["orphanEvents"])
+```
+
+Use canonical columns and ISO date strings. Load identifiers as text to preserve leading zeros. Amounts must be whole-IDR strings, integers or exact integral `Decimal` values. Omit an unused fee column to default it to zero. Missing cells, floats, duplicate headers and non-IDR rows are rejected. When reading CSV, check raw headers first because some readers rename duplicates.
+
+The flat view preserves whole IDR as nullable integers. Retain the full report for event history, unmatched events and duplicate audit details. The adapter ignores the index and extra columns. Identifiers and any supplied source labels remain visible in reports.
+
+**Bahasa Indonesia.** Adaptor pandas tersedia dari kode sumber ini. Baca nominal dan kode pesanan sebagai teks. Gunakan `0` untuk biaya yang memang nol dan periksa sel kosong sebelum rekonsiliasi. Simpan laporan lengkap untuk memeriksa mutasi tanpa pesanan, pengembalian dana, dan duplikasi. Contoh memakai data sintetis. Validasi praktisi tetap diperlukan untuk data marketplace yang sebenarnya.
+
 ## Read CSV or JSON reports
 
 ```python
