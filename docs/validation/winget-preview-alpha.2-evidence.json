@@ -1,0 +1,66 @@
+{
+  "status": "candidate; not published",
+  "version": "0.3.0-alpha.2",
+  "package_identifier": "Wauprianto.PayoutTrace.Preview",
+  "previous_preview_id_preserved": true,
+  "source_release": "https://github.com/wauprianto/PayoutTrace/releases/tag/v0.3.0-alpha.2",
+  "artifacts": [
+    {
+      "architecture": "x64",
+      "release_file": "PayoutTrace-0.3.0-alpha.2-windows-x64.exe",
+      "size": 2131456,
+      "sha256": "b33250d6d0417e4f55cdfa0c07fd34074761e43b7f9a84337e019f30ecbb11cc",
+      "pe_machine": "0x8664",
+      "embedded_html_occurrences": 1,
+      "certificate_directory": {
+        "offset": 0,
+        "length": 0
+      },
+      "matches_release_generator": true
+    },
+    {
+      "architecture": "arm64",
+      "release_file": "PayoutTrace-0.3.0-alpha.2-windows-arm64.exe",
+      "size": 2030080,
+      "sha256": "69bf05ed7f48b04c73889437acd2abecedbac9dcf1ebf39d17c7b61222fa18bb",
+      "pe_machine": "0xaa64",
+      "embedded_html_occurrences": 1,
+      "certificate_directory": {
+        "offset": 0,
+        "length": 0
+      },
+      "matches_release_generator": true
+    }
+  ],
+  "html_sha256": "ebf15a8f8630c7f4a370e1b58aa2fcfee823be6f6bae30e650bc913bb960a539",
+  "manifests": {
+    "Wauprianto.PayoutTrace.Preview.installer.yaml": {
+      "sha256": "8c378fce2740461d32e7777e523e0b6635066e2a6a55eed5503156b2f29dca08",
+      "type": "installer",
+      "schema_id": "https://aka.ms/winget-manifest.installer.1.28.0.schema.json",
+      "schema_sha256": "2caa4cd3a630c284b5ef750522e2e5861f751f376180b89cd29873eb30504ef4"
+    },
+    "Wauprianto.PayoutTrace.Preview.locale.en-US.yaml": {
+      "sha256": "cc3e5063bc367360d04a385afe70907c9b35696dcc870d9a30057e2e8076987c",
+      "type": "defaultLocale",
+      "schema_id": "https://aka.ms/winget-manifest.defaultlocale.1.28.0.schema.json",
+      "schema_sha256": "734c069c82470e3436d274fb381bfbe03e22f8fbfae2d2dd50df7dc055a3e061"
+    },
+    "Wauprianto.PayoutTrace.Preview.yaml": {
+      "sha256": "65f78732d3e8c34f30459b57bc76fed64de553ceeac60d58b74a08385be6a5c0",
+      "type": "version",
+      "schema_id": "https://aka.ms/winget-manifest.version.1.28.0.schema.json",
+      "schema_sha256": "5c9fa37ebe70dd410114157d31e4d9e84451b2bb8890e1c4345b4c690406ee1a"
+    }
+  },
+  "checks": [
+    "all three files pass official Microsoft v1.28.0 JSON schemas from prior 1 Jan download",
+    "URLs and SHA-256 are byte-identical to independently freshly generated public release manifest",
+    "public downloads match exact release SHA256SUMS and prior CI bytes",
+    "native PE architecture and unsigned certificate-table absence",
+    "both binary files contain exact published HTML once",
+    "isolated PR-only workflow structure validates with two native runner architectures"
+  ],
+  "native_winget_alpha2": "not run; Linux environment only; no public PR",
+  "security": "Unsigned PayoutTrace executables; no security bypass, no signing claim or Windows physical-device claim"
+}

@@ -1,0 +1,40 @@
+# Candidate only: no publication, release edits, external forks, or registry writes.
+name: Verify PayoutTrace WinGet preview natively
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/winget-preview-verify.yml'
+      - 'packaging/native-release-check/**'
+permissions:
+  contents: read
+concurrency:
+  group: winget-preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  winget:
+    if: github.repository == 'wauprianto/PayoutTrace' && github.event.pull_request.head.repo.full_name == github.repository
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2025
+            architecture: x64
+          - os: windows-11-arm
+            architecture: arm64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Provision current signed Microsoft WinGet
+        shell: powershell
+        env:
+          TARGET_ARCHITECTURE: ${{ matrix.architecture }}
+        run: ./packaging/native-release-check/bootstrap-winget.ps1
+      - name: Validate, install, test and uninstall WinGet preview
+        shell: pwsh
+        env:
+          TARGET_ARCHITECTURE: ${{ matrix.architecture }}
+        run: ./packaging/native-release-check/verify-winget.ps1
