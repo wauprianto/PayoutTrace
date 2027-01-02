@@ -80,7 +80,7 @@ class LocalExportTests(unittest.TestCase):
         import xml.etree.ElementTree as ET
         root = path.parents[1]
         manifest = ast.literal_eval((root / "__manifest__.py").read_text())
-        self.assertEqual(manifest["version"], "19.0.0.2.0")
+        self.assertEqual(manifest["version"], "19.0.0.2.1")
         self.assertTrue(manifest["installable"])
         self.assertIn("sale_management",manifest["depends"])
         for rel in manifest["data"]+manifest["images"]:
