@@ -5,7 +5,7 @@
 documentation main `d85c6a47b177513032219f95fbab85ad83f5b669`.
 Published alpha, not yet beta or certified production accounting.
 
-**TraceFlow source version 0.3.0-alpha.2:** UI-only extension of the alpha, with [main CI 11/11](https://github.com/wauprianto/PayoutTrace/actions/runs/53237581834) including new workflow, mobile, selection and motion regression. SDK/core calculations are unchanged. See [versioned release notes](releases/0.3.0-alpha.2.md) for publication status. The previous evidence below remains dated, not newly claimed for real marketplace data.
+**Published and verified TraceFlow 0.3.0-alpha.2:** UI-only extension of the alpha, with [main CI 11/11](https://github.com/wauprianto/PayoutTrace/actions/runs/53237581834) including new workflow, mobile, selection and motion regression. SDK/core calculations are unchanged. See [versioned release notes](releases/0.3.0-alpha.2.md) for exact package hashes, public manifest and registry install checks. The previous evidence below remains dated, not newly claimed for real marketplace data.
 
 ## What has actually been tested
 

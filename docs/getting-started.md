@@ -2,7 +2,7 @@
 
 [English](#english) · [Bahasa Indonesia](#bahasa-indonesia)
 
-**Version:** v0.3.0-alpha.2, the TraceFlow MIT-licensed alpha. Check [GitHub release](https://github.com/wauprianto/PayoutTrace/releases/tag/v0.3.0-alpha.2), [PyPI](https://pypi.org/project/payouttrace/0.3.0a2/) and [npm](https://www.npmjs.com/package/payouttrace/v/0.3.0-alpha.2) for version availability. [Previous verified alpha](releases/0.3.0-alpha.1.md) remains available.
+**Version:** v0.3.0-alpha.2, the TraceFlow MIT-licensed alpha. Check [GitHub release](https://github.com/wauprianto/PayoutTrace/releases/tag/v0.3.0-alpha.2), [PyPI](https://pypi.org/project/payouttrace/0.3.0a2/) and [npm](https://www.npmjs.com/package/payouttrace/v/0.3.0-alpha.2) for verified release availability. [Release checksums and evidence](releases/0.3.0-alpha.2.md). [Previous verified alpha](releases/0.3.0-alpha.1.md) remains available.
 
 ## English
 

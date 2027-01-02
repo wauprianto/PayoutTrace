@@ -1,7 +1,7 @@
 # Distribution / Distribusi
 
 PayoutTrace is an **offline, whole-IDR reconciliation engine and viewer**. This
-document describes the **TraceFlow 0.3.0-alpha.2 / Python 0.3.0a2 source version** and preserves the previous alpha's historical verification. Neither is a stable or certified accounting product.
+document describes the **published TraceFlow 0.3.0-alpha.2 / Python 0.3.0a2** and preserves the previous alpha's historical verification. Neither is a stable or certified accounting product.
 The repository contains build and platform templates; those files are not
 evidence of a published package. Do not advertise a registry, DOI, marketplace
 addon, stable production claim, or signed Windows binary until that target has
@@ -9,7 +9,7 @@ been approved and verified independently.
 
 ## TraceFlow distribution (0.3.0-alpha.2)
 
-Check [the versioned release and registry links](releases/0.3.0-alpha.2.md) for publication status. GitHub Release / offline HTML, npm, PyPI and GHCR are the existing distribution routes for this alpha. No new Docker Hub, WinGet, Homebrew, Zenodo or Odoo Apps publication is claimed.
+The [release evidence](releases/0.3.0-alpha.2.md) confirms GitHub Release / offline HTML, npm next, PyPI and GHCR publication. All eight release downloads match the CI artifact hashes; registry wheel, sdist and npm tarball match those bytes. Both installed CLIs reproduced the synthetic demo and verified six output checksums. The public GHCR index contains AMD64 and ARM64; no fresh container runtime certification is claimed. No new Docker Hub, WinGet, Homebrew, Zenodo or Odoo Apps publication is claimed.
 
 ## Previous verified release (2 January 2027 WIB)
 

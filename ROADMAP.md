@@ -1,6 +1,6 @@
 # Roadmap / Peta jalan
 
-**TraceFlow source version:** [0.3.0-alpha.2](docs/releases/0.3.0-alpha.2.md).
+**Current verified release:** [0.3.0-alpha.2](docs/releases/0.3.0-alpha.2.md).
 Previous alpha [0.3.0-alpha.1](docs/releases/0.3.0-alpha.1.md) was published and verified 2 January 2027 WIB. The next priority is evidence from users and
 authorized reports, not an arbitrary increase in feature count. Dates,
 platform submissions and future versions are not promised.
