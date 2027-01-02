@@ -18,7 +18,18 @@ The [release evidence](releases/0.3.0-alpha.2.md) confirms GitHub Release, npm n
 | Homebrew | [Owner tap](https://github.com/wauprianto/homebrew-payouttrace) alpha.2: `brew install wauprianto/payouttrace/payouttrace`. [Main CI](https://github.com/wauprianto/homebrew-payouttrace/actions/runs/53245848496) audit/install/test/uninstall on Apple Silicon macOS ARM64 and Linux x64. Intel macOS and Linux ARM64 not verified; no Core listing. |
 | Zenodo | [Version DOI](https://doi.org/10.5281/zenodo.25888801) · [Concept DOI](https://doi.org/10.5281/zenodo.25888800). Open Software archive, MIT, 175 files; anonymous download SHA-256/MD5 verified. [Evidence](zenodo.md); not peer review. |
 | Odoo Apps | [PayoutTrace Sales Export v19.0](https://apps.odoo.com/apps/modules/19.0/payouttrace_odoo) owner dashboard shows published and Download for v19.0. Free module 19.0.0.2.1 on [19.0 branch](https://github.com/wauprianto/PayoutTrace/tree/19.0). [Lifecycle CI](https://github.com/wauprianto/PayoutTrace/actions/runs/53243311070) passed. Anonymous catalog verification HTTP 403; independent download and seller production not verified. |
-| WinGet | [PR #525480](https://github.com/microsoft/winget-pkgs/pull/525480) open: `Wauprianto.PayoutTrace.Preview` 0.3.0-alpha.2. Owner submitted CLA comment; Microsoft review pending. [Hosted native x64/ARM64 verification](https://github.com/wauprianto/PayoutTrace/actions/runs/53243104988) passed. **Not yet a public WinGet catalog listing.** |
+| WinGet | [PR #525480](https://github.com/microsoft/winget-pkgs/pull/525480) open: `Wauprianto.PayoutTrace.Preview` 0.3.0-alpha.2. [Microsoft confirmed the CLA](https://github.com/microsoft/winget-pkgs/runs/164899093873). [Package validation](https://github.com/microsoft/winget-pkgs/pull/525480/checks) is pending. [Hosted native x64/ARM64 verification](https://github.com/wauprianto/PayoutTrace/actions/runs/53243104988) passed. **Not yet a public WinGet catalog listing.** |
+
+### WinGet Preview verification
+
+The proposed portable command `payouttrace-studio-preview` opens the offline HTML viewer. For the Node or Python CLI, use the pinned packages above. Until catalog publication, Windows users can open the checksum-verified `PayoutTrace.html` from the [GitHub release](https://github.com/wauprianto/PayoutTrace/releases/tag/v0.3.0-alpha.2).
+
+After Microsoft merges and publishes the package, use these read-only checks on Windows before documenting an installation. Match the exact identifier, version and architecture to the release. The preview binaries are unsigned.
+
+```powershell
+winget search --id Wauprianto.PayoutTrace.Preview --exact --source winget
+winget show --id Wauprianto.PayoutTrace.Preview --exact --version 0.3.0-alpha.2 --source winget
+```
 
 No additional SDK version, tag, release asset or production certification results from these distribution routes.
 
@@ -213,7 +224,7 @@ Homebrew or WinGet installed use the official validation procedure (see links).
 
 ## Ringkasan bahasa Indonesia
 
-**Status 2 Januari 2027 WIB:** alpha.2 terbit di GitHub, npm next, PyPI, GHCR, [Docker Hub](https://hub.docker.com/r/wauprianto/payouttrace/tags), [tap Homebrew pemilik](https://github.com/wauprianto/homebrew-payouttrace) dan arsip [Zenodo DOI versi](https://doi.org/10.5281/zenodo.25888801). Docker Hub dan GHCR mempunyai digest indeks OCI identik; AMD64/ARM64 tersedia, runtime AMD64 diuji hosted. Homebrew Apple Silicon macOS dan Linux x64 lulus; bukan Homebrew Core. [Odoo Apps](https://apps.odoo.com/apps/modules/19.0/payouttrace_odoo) berstatus published pada dashboard pemilik, modul 19.0.0.2.1; akses anonim HTTP 403 sehingga unduhan katalog belum terverifikasi independen. [WinGet PR #525480](https://github.com/microsoft/winget-pkgs/pull/525480) sudah diajukan dan komentar CLA dikirim pemilik, **belum masuk katalog**. Publikasi bukan validasi seller atau gerbang beta.
+**Status 2 Januari 2027 WIB:** alpha.2 terbit di GitHub, npm next, PyPI, GHCR, [Docker Hub](https://hub.docker.com/r/wauprianto/payouttrace/tags), [tap Homebrew pemilik](https://github.com/wauprianto/homebrew-payouttrace) dan arsip [Zenodo DOI versi](https://doi.org/10.5281/zenodo.25888801). Docker Hub dan GHCR mempunyai digest indeks OCI identik; AMD64/ARM64 tersedia, runtime AMD64 diuji hosted. Homebrew Apple Silicon macOS dan Linux x64 lulus; bukan Homebrew Core. [Odoo Apps](https://apps.odoo.com/apps/modules/19.0/payouttrace_odoo) berstatus published pada dashboard pemilik, modul 19.0.0.2.1; akses anonim HTTP 403 sehingga unduhan katalog belum terverifikasi independen. [WinGet PR #525480](https://github.com/microsoft/winget-pkgs/pull/525480) sudah diajukan. [Microsoft mengonfirmasi CLA](https://github.com/microsoft/winget-pkgs/runs/164899093873). Validasi paket masih berjalan dan penampil Preview **belum masuk katalog**. Publikasi bukan validasi seller atau gerbang beta.
 
 Catatan historis alpha 0.2: versi ini telah terbit di GitHub Release, PyPI 0.2.0a1 dan GHCR publik 0.2.0-alpha.1. Registry npm 0.2.0-alpha.1 dan tap Homebrew juga terbit; Docker Hub, WinGet, Zenodo dan Odoo Apps belum diklaim terbit. Aplikasi HTML
 bisa dipakai offline; Docker hanya menyajikan file HTML di mesin lokal,

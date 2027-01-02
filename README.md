@@ -40,7 +40,7 @@ A single settlement total can hide offsetting short payments, duplicated payouts
 | Homebrew CLI | `brew install wauprianto/payouttrace/payouttrace` | [Owner tap](https://github.com/wauprianto/homebrew-payouttrace); Apple Silicon macOS/Linux x64 tested, not Homebrew Core |
 | Research archive | [Version DOI](https://doi.org/10.5281/zenodo.25888801) | Zenodo MIT source archive, not peer review |
 | Odoo 19 read-only exporter | [PayoutTrace Sales Export](https://apps.odoo.com/apps/modules/19.0/payouttrace_odoo) | Free module 19.0.0.2.1, owner dashboard published; anonymous access not verified |
-| WinGet | [Microsoft PR #525480](https://github.com/microsoft/winget-pkgs/pull/525480) | Pending review; **not yet listed** |
+| WinGet | [Microsoft PR #525480](https://github.com/microsoft/winget-pkgs/pull/525480) | Preview viewer only. [CLA passed](https://github.com/microsoft/winget-pkgs/runs/164899093873). Microsoft validation pending, **not yet listed** |
 
 Download the HTML and checksum, compare SHA-256, then open the file directly in a modern browser. Do not bypass warnings to run an unsigned executable. The demo is synthetic. To build from the [tagged source](https://github.com/wauprianto/PayoutTrace/archive/refs/tags/v0.3.0-alpha.2.zip) with Node 20+:
 
