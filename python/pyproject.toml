@@ -19,6 +19,9 @@ classifiers = [
 ]
 dependencies = []
 
+[project.optional-dependencies]
+pandas = ["pandas>=2.0,<4"]
+
 [project.urls]
 Repository = "https://github.com/wauprianto/PayoutTrace"
 Documentation = "https://github.com/wauprianto/PayoutTrace/tree/main/python"
