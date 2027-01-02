@@ -17,7 +17,7 @@ PayoutTrace is an open-source reconciliation engine and offline financial worksp
 
 > **Release status: public alpha, not production accounting software.** Core and extended functionality have automated and synthetic verification. Current Shopee, Tokopedia and TikTok Shop seller exports, real bank statement compatibility and independent user acceptance are not yet validated. PayoutTrace flags evidence for investigation, not a finding of fraud, certified loss or accounting opinion.
 
-**Source version 0.3.0-alpha.2.** Check the versioned release page and registries for publication and checksums; [previous verified alpha](docs/releases/0.3.0-alpha.1.md) remains immutable. TraceFlow changes the offline Studio UI, not accounting formulas.
+**Published and verified 0.3.0-alpha.2.** GitHub, npm next, PyPI and GHCR are available; see [exact artifact and registry evidence](docs/releases/0.3.0-alpha.2.md). The [previous verified alpha](docs/releases/0.3.0-alpha.1.md) remains immutable. TraceFlow changes the offline Studio UI, not accounting formulas.
 
 ## Why PayoutTrace?
 
@@ -35,7 +35,7 @@ A single settlement total can hide offsetting short payments, duplicated payouts
 | Windows | Same release, portable x64/ARM64 launchers | Hosted CI passed; unsigned, no physical-device claim |
 | Node 20+ / TypeScript | `npm install payouttrace@0.3.0-alpha.2` | [npm with signed provenance](https://www.npmjs.com/package/payouttrace/v/0.3.0-alpha.2) |
 | Python 3.10+ | `python -m pip install payouttrace==0.3.0a2` | [PyPI alpha](https://pypi.org/project/payouttrace/0.3.0a2/) |
-| Container | `ghcr.io/wauprianto/payouttrace:0.3.0-alpha.2` | [GHCR](https://github.com/wauprianto/PayoutTrace/pkgs/container/payouttrace), AMD64/ARM64 target |
+| Container | `ghcr.io/wauprianto/payouttrace:0.3.0-alpha.2` | [GHCR](https://github.com/wauprianto/PayoutTrace/pkgs/container/payouttrace), AMD64/ARM64 manifest verified |
 
 Download the HTML and checksum, compare SHA-256, then open the file directly in a modern browser. Do not bypass warnings to run an unsigned executable. The demo is synthetic. To build from the [tagged source](https://github.com/wauprianto/PayoutTrace/archive/refs/tags/v0.3.0-alpha.2.zip) with Node 20+:
 
@@ -125,7 +125,7 @@ If you work with marketplace statements, ERP, finance operations, or data engine
 
 ## Distribution notes
 
-Alpha releases are published to the npm next tag; pin the exact version. The latest tag remains the earlier 0.2 alpha, not a stable release. For a local-only container:
+npm next is 0.3.0-alpha.2; pin the exact version. The latest tag remains the earlier 0.2 alpha, not a stable release. For a local-only container:
 
 ```sh
 docker pull ghcr.io/wauprianto/payouttrace:0.3.0-alpha.2

@@ -2,7 +2,7 @@
 
 **Alpha `0.3.0a2`** · MIT · Python 3.10+
 
-Version alignment only: this SDK retains the existing whole-IDR reconciliation API v1. New finance, analytics and exchange workspace SDK modules are JavaScript/TypeScript only. This version accompanies the TraceFlow Studio release; the Python engine API is unchanged. Check [PyPI 0.3.0a2](https://pypi.org/project/payouttrace/0.3.0a2/) for availability and verified distribution hashes.
+Version alignment only: this SDK retains the existing whole-IDR reconciliation API v1. New finance, analytics and exchange workspace SDK modules are JavaScript/TypeScript only. This version accompanies the TraceFlow Studio release; the Python engine API is unchanged. [PyPI 0.3.0a2](https://pypi.org/project/payouttrace/0.3.0a2/) is published; registry wheel and sdist match CI and GitHub release assets byte-for-byte. The clean installed CLI demo verified six checksums.
 
 [Repository](https://github.com/wauprianto/PayoutTrace) · [Report contract](https://github.com/wauprianto/PayoutTrace/blob/main/docs/guide.md) · [Bahasa Indonesia](#bahasa-indonesia)
 

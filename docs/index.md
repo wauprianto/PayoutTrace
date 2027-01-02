@@ -1,6 +1,6 @@
 # Documentation / Dokumentasi PayoutTrace
 
-Source version **0.3.0-alpha.2 / Python 0.3.0a2** introduces TraceFlow. Check its [release notes](releases/0.3.0-alpha.2.md) for distribution; the previous verified alpha is preserved.
+The current published and verified alpha is **0.3.0-alpha.2 / Python 0.3.0a2**, introducing TraceFlow. See [release evidence](releases/0.3.0-alpha.2.md); the previous alpha is preserved.
 All public examples are synthetic. This is an alpha, not production accounting
 certification and not real marketplace format certification.
 

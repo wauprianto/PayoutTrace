@@ -17,7 +17,7 @@ PayoutTrace adalah mesin rekonsiliasi open source dan ruang kerja finansial offl
 
 > **Status: alpha publik, belum untuk keputusan akuntansi produksi.** Fungsi inti dan lanjutan lolos pengujian otomatis serta sintetis. Format laporan seller Shopee, Tokopedia, TikTok Shop saat ini, mutasi bank asli dan penerimaan pengguna independen belum tervalidasi. Temuan merupakan bukti untuk diperiksa, bukan kesimpulan fraud, kerugian pasti, ataupun opini audit.
 
-**Versi sumber 0.3.0-alpha.2.** Periksa halaman rilis dan registry versi untuk publikasi dan checksum; [alpha sebelumnya](docs/releases/0.3.0-alpha.1.md) tetap utuh. TraceFlow mengubah UI Studio offline, bukan rumus akuntansi.
+**0.3.0-alpha.2 terbit dan terverifikasi.** GitHub, npm next, PyPI dan GHCR tersedia; lihat [bukti artefak registry](docs/releases/0.3.0-alpha.2.md). [alpha sebelumnya](docs/releases/0.3.0-alpha.1.md) tetap utuh. TraceFlow mengubah UI Studio offline, bukan rumus akuntansi.
 
 ## Kenapa PayoutTrace?
 
@@ -35,7 +35,7 @@ Angka pencairan total dapat menyembunyikan kurang bayar yang tertutupi lebih bay
 | Windows | Rilis yang sama, launcher x64/ARM64 | CI hosted lulus; belum ditandatangani dan belum diuji perangkat fisik |
 | Node 20+ / TypeScript | `npm install payouttrace@0.3.0-alpha.2` | [npm dengan provenance](https://www.npmjs.com/package/payouttrace/v/0.3.0-alpha.2) |
 | Python 3.10+ | `python -m pip install payouttrace==0.3.0a2` | [PyPI alpha](https://pypi.org/project/payouttrace/0.3.0a2/) |
-| Container | `ghcr.io/wauprianto/payouttrace:0.3.0-alpha.2` | [GHCR](https://github.com/wauprianto/PayoutTrace/pkgs/container/payouttrace), target AMD64/ARM64 |
+| Container | `ghcr.io/wauprianto/payouttrace:0.3.0-alpha.2` | [GHCR](https://github.com/wauprianto/PayoutTrace/pkgs/container/payouttrace), manifest AMD64/ARM64 terverifikasi |
 
 Unduh HTML beserta checksum, periksa SHA-256, lalu buka HTML secara langsung. Jangan melewati peringatan keamanan untuk menjalankan executable yang belum ditandatangani. Demo memakai data buatan. Jika ingin membangun dari [source bertag](https://github.com/wauprianto/PayoutTrace/archive/refs/tags/v0.3.0-alpha.2.zip) dengan Node 20+:
 
@@ -125,7 +125,7 @@ Bila kamu bekerja dengan laporan marketplace, ERP, operasional keuangan, atau da
 
 ## Catatan distribusi
 
-Rilis alpha menggunakan tag npm next; gunakan versi eksplisit. latest tetap alpha 0.2 sebelumnya, bukan stable. Untuk viewer container lokal:
+Tag npm next menunjuk 0.3.0-alpha.2; gunakan versi eksplisit. latest tetap alpha 0.2 sebelumnya, bukan stable. Untuk viewer container lokal:
 
 ```sh
 docker pull ghcr.io/wauprianto/payouttrace:0.3.0-alpha.2
