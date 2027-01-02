@@ -89,6 +89,7 @@ jobs:
           python -m playwright install --with-deps chromium
           python test/browser.py
           python test/financial-browser.py
+          python test/traceflow-browser.py
 
   windows-launcher:
     runs-on: windows-latest

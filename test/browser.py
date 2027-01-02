@@ -26,7 +26,7 @@ def test_browser(browser):
     p.goto((root / 'dist/PayoutTrace.html').as_uri())
 
     def click(action):
-        selector=f'[data-act="{action}"]'
+        selector=f'[data-act="{action}"]:visible'
         dialog=p.locator('dialog[open]')
         button=dialog.locator(selector) if dialog.count() and dialog.locator(selector).count() else p.locator(selector)
         button.first.click()
