@@ -1,0 +1,43 @@
+{
+  "title": "PayoutTrace: Offline marketplace payout reconciliation and audit",
+  "upload_type": "software",
+  "publication_date": "2027-01-02",
+  "creators": [
+    {
+      "name": "Wau, Prianto Sanema"
+    }
+  ],
+  "description": "<p>PayoutTrace is open-source software for local-first marketplace payout reconciliation, fee and refund tracing, audit evidence and reporting for whole Indonesian rupiah ledgers. Release 0.3.0-alpha.2 adds TraceFlow, a guided offline browser workspace with import, mapping, reconciliation and reporting, alongside the JavaScript/TypeScript and Python SDKs, CLI and integration assets.</p><p>This is an alpha software release for evaluation, not a production-certified financial system. The synthetic example contains 12,450 orders, of which 12,255 matched, leaving 195 for review with an absolute residual of IDR 3,750,000. These are synthetic test results, not real merchant data or proof of actual marketplace compatibility. Python does not include all JS/TS finance, analytics or exchange modules. Real marketplace validation and independent pilot review remain required before beta.</p><p>The source ZIP preserves commit b2c18431092bbc33703f14482aeb1aa3d640052f (tag v0.3.0-alpha.2), without later documentation-only changes. Source ZIP SHA-256: fd924d3f39aacb6a056b666836d4d75e5a82e6b9b5acf0431a990bf5aa1b3843. Distribution artifacts and checksums are available from the GitHub release. See the release workflow for the tested scope and distribution evidence.</p>",
+  "access_right": "open",
+  "license": "MIT",
+  "keywords": [
+    "marketplace reconciliation",
+    "financial audit",
+    "payout reconciliation",
+    "refund tracing",
+    "reproducible software",
+    "Indonesia",
+    "open source"
+  ],
+  "version": "0.3.0-alpha.2",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/wauprianto/PayoutTrace/releases/tag/v0.3.0-alpha.2",
+      "relation": "isIdenticalTo",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "https://github.com/wauprianto/PayoutTrace/commit/b2c18431092bbc33703f14482aeb1aa3d640052f",
+      "relation": "isIdenticalTo",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "https://github.com/wauprianto/PayoutTrace/blob/v0.3.0-alpha.2/docs/releases/0.3.0-alpha.2.md",
+      "relation": "isDocumentedBy"
+    },
+    {
+      "identifier": "https://github.com/wauprianto/PayoutTrace/actions/runs/53239257039",
+      "relation": "isDocumentedBy"
+    }
+  ]
+}
