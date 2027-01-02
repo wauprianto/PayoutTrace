@@ -7,6 +7,7 @@ PayoutTrace is an open-source reconciliation engine and offline financial worksp
 [![GitHub pre-release](https://img.shields.io/badge/alpha-0.3.0--alpha.2-blue)](https://github.com/wauprianto/PayoutTrace/releases/tag/v0.3.0-alpha.2)
 [![CI](https://github.com/wauprianto/PayoutTrace/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wauprianto/PayoutTrace/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25888801.svg)](https://doi.org/10.5281/zenodo.25888801)
 [![Sponsor](https://img.shields.io/badge/support-GitHub%20Sponsors-ea4aaa)](https://github.com/sponsors/wauprianto)
 
 [**Download offline Studio**](https://github.com/wauprianto/PayoutTrace/releases/download/v0.3.0-alpha.2/PayoutTrace.html) · [Bahasa Indonesia](README.id.md) · [Quick start](docs/getting-started.md) · [Docs](docs/index.md) · [Validation evidence](docs/validation-status.md) · [Support the project](docs/sponsorship.md)
@@ -17,7 +18,7 @@ PayoutTrace is an open-source reconciliation engine and offline financial worksp
 
 > **Release status: public alpha, not production accounting software.** Core and extended functionality have automated and synthetic verification. Current Shopee, Tokopedia and TikTok Shop seller exports, real bank statement compatibility and independent user acceptance are not yet validated. PayoutTrace flags evidence for investigation, not a finding of fraud, certified loss or accounting opinion.
 
-**Published and verified 0.3.0-alpha.2.** GitHub, npm next, PyPI and GHCR are available; see [exact artifact and registry evidence](docs/releases/0.3.0-alpha.2.md). The [previous verified alpha](docs/releases/0.3.0-alpha.1.md) remains immutable. TraceFlow changes the offline Studio UI, not accounting formulas.
+**Public alpha 0.3.0-alpha.2.** GitHub, npm next, PyPI, GHCR, Docker Hub, Homebrew owner tap and Zenodo are verified; Odoo Apps reports the module published in the owner dashboard. WinGet is submitted, not listed. See [distribution evidence](docs/distribution.md) and [exact release artifacts](docs/releases/0.3.0-alpha.2.md). The [previous alpha](docs/releases/0.3.0-alpha.1.md) remains immutable; TraceFlow changes the Offline Studio UI, not accounting formulas.
 
 ## Why PayoutTrace?
 
@@ -35,7 +36,11 @@ A single settlement total can hide offsetting short payments, duplicated payouts
 | Windows | Same release, portable x64/ARM64 launchers | Hosted CI passed; unsigned, no physical-device claim |
 | Node 20+ / TypeScript | `npm install payouttrace@0.3.0-alpha.2` | [npm with signed provenance](https://www.npmjs.com/package/payouttrace/v/0.3.0-alpha.2) |
 | Python 3.10+ | `python -m pip install payouttrace==0.3.0a2` | [PyPI alpha](https://pypi.org/project/payouttrace/0.3.0a2/) |
-| Container | `ghcr.io/wauprianto/payouttrace:0.3.0-alpha.2` | [GHCR](https://github.com/wauprianto/PayoutTrace/pkgs/container/payouttrace), AMD64/ARM64 manifest verified |
+| Container | `docker pull wauprianto/payouttrace:0.3.0-alpha.2` | [Docker Hub](https://hub.docker.com/r/wauprianto/payouttrace/tags) · [GHCR](https://github.com/wauprianto/PayoutTrace/pkgs/container/payouttrace); identical OCI index, AMD64/ARM64 |
+| Homebrew CLI | `brew install wauprianto/payouttrace/payouttrace` | [Owner tap](https://github.com/wauprianto/homebrew-payouttrace); Apple Silicon macOS/Linux x64 tested, not Homebrew Core |
+| Research archive | [Version DOI](https://doi.org/10.5281/zenodo.25888801) | Zenodo MIT source archive, not peer review |
+| Odoo 19 read-only exporter | [PayoutTrace Sales Export](https://apps.odoo.com/apps/modules/19.0/payouttrace_odoo) | Free module 19.0.0.2.1, owner dashboard published; anonymous access not verified |
+| WinGet | [Microsoft PR #525480](https://github.com/microsoft/winget-pkgs/pull/525480) | Pending review; **not yet listed** |
 
 Download the HTML and checksum, compare SHA-256, then open the file directly in a modern browser. Do not bypass warnings to run an unsigned executable. The demo is synthetic. To build from the [tagged source](https://github.com/wauprianto/PayoutTrace/archive/refs/tags/v0.3.0-alpha.2.zip) with Node 20+:
 
@@ -107,7 +112,7 @@ The table groups **12 implemented capabilities**. The extended functions are in 
 
 ## Evidence, not adoption claims
 
-- **147 automated tests** across Node (99), Python (28), packaging (11) and local Odoo logic (9).
+- **147 automated tests at alpha.2 release** across Node (99), Python (28), packaging (11) and local Odoo logic (9).
 - **510/510 synthetic adapter assertions**, not 510 real transactions or verified marketplace formats.
 - [TraceFlow main CI: 11/11 jobs passed](https://github.com/wauprianto/PayoutTrace/actions/runs/53237581834), including Chromium, Windows/macOS/Linux and Python 3.10/3.12/3.14. Browser viewport emulation is not physical-device certification.
 - Previous alpha registry installs reproduced the same 12,450-order synthetic demo and six manifest checksums per CLI. TraceFlow retains the engine; Rp3,750,000 is a synthetic residual, not actual seller data.
@@ -129,9 +134,9 @@ npm next is 0.3.0-alpha.2; pin the exact version. The latest tag remains the ear
 
 ```sh
 docker pull ghcr.io/wauprianto/payouttrace:0.3.0-alpha.2
-docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/wauprianto/payouttrace:0.3.0-alpha.2
+docker run --rm --read-only --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:8080:8080 ghcr.io/wauprianto/payouttrace:0.3.0-alpha.2
 ```
 
-Open http://127.0.0.1:8080. Do not expose the port publicly. Check the versioned image availability and digest; fresh public runtime is not independently certified. The [Homebrew owner tap](https://github.com/wauprianto/homebrew-payouttrace) still serves 0.2 alpha (macOS ARM64 tested); WinGet, Docker Hub, Odoo Apps and Zenodo are not published for 0.3 alpha. [Distribution details](docs/distribution.md).
+Open http://127.0.0.1:8080. Do not expose the port publicly. The [Docker Hub mirror](docs/dockerhub-mirror-alpha2.md) preserves the GHCR OCI digest; hosted AMD64 runtime passed, not a physical ARM64 test. Cite [version DOI 10.5281/zenodo.25888801](https://doi.org/10.5281/zenodo.25888801) for the exact source release and the [concept DOI](https://doi.org/10.5281/zenodo.25888800) for the evolving project. [Distribution details and limitations](docs/distribution.md).
 
 Maintained by [Prianto Sanema Wau](https://github.com/wauprianto) · [MIT License](LICENSE) · [Citation](CITATION.cff)

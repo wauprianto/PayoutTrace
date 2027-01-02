@@ -9,6 +9,7 @@ certification and not real marketplace format certification.
 - [Quick start / tutorial 10 menit](getting-started.md)
 - [Studio preview / tampilan](studio-preview.md)
 - [Released versions, checksums and platform status](distribution.md)
+- [Docker Hub mirror evidence](dockerhub-mirror-alpha2.md) · [Zenodo archive and citation](zenodo.md) · [Odoo Apps module and limitations](odoo.md)
 - [Validation matrix / matriks bukti](validation-status.md)
 - [TraceFlow release notes](releases/0.3.0-alpha.2.md) · [Previous release evidence](releases/0.3.0-alpha.1.md)
 

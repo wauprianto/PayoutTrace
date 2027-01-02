@@ -52,7 +52,7 @@ unseen fees, purchases or cash transfers.
 
 ## Target ecosystem / Ekosistem target
 
-The target architecture connects marketplace files, ERP/Odoo and CSV/JSON to the local reconciliation, fees and refund engine, with JS/TS npm SDK, Python PyPI SDK and offline HTML/container delivery. Audit outputs are explicit reports and manifests, not a cloud financial service. Docker Hub, Homebrew, WinGet, Zenodo and Odoo Apps are distribution targets, not prerequisites or implied public listings. The [distribution matrix](distribution.md) separates verified channels from planned ones. The 2.0 milestone is a roadmap goal rather than the current alpha version.
+The target architecture connects marketplace files, ERP/Odoo and CSV/JSON to the local reconciliation, fees and refund engine, with JS/TS npm SDK, Python PyPI SDK and offline HTML/container delivery. Audit outputs are explicit reports and manifests, not a cloud financial service. Docker Hub, Homebrew and Zenodo are verified additional distribution routes; Odoo Apps is published according to the owner dashboard, and WinGet remains a pending submission. None is a prerequisite for the local engine. The [distribution matrix](distribution.md) separates verified channels from planned ones. The 2.0 milestone is a roadmap goal rather than the current alpha version.
 
 ## Distribution versus runtime
 
@@ -60,9 +60,11 @@ The target architecture connects marketplace files, ERP/Odoo and CSV/JSON to the
 | --- | --- |
 | GitHub offline HTML and unsigned Windows x64/ARM64 launchers | Browser, hosted Windows CI; physical device tests incomplete |
 | npm Node SDK/CLI, PyPI Python SDK/CLI | JS extended API only; published core packages verified |
-| GHCR local viewer AMD64/ARM64 | Manifest verified; not a financial API server or public cloud deployment |
-| Odoo 19 add-on ZIP / manual ERP exports | Local disposable Odoo 19 verified; no Odoo Apps listing or seller production instance |
-| Earlier Homebrew 0.2 tap | No 0.3 formula update; WinGet listing pending, other channels future |
+| GHCR / Docker Hub local viewer AMD64/ARM64 | Exact OCI digest verified; not a public financial API server |
+| Odoo 19 Sales Export / manual ERP exports | Owner dashboard published; disposable installation and lifecycle tested, not seller production |
+| Homebrew owner tap alpha.2 | Hosted Apple Silicon/Linux x64 passed; not Homebrew Core |
+| Zenodo exact tagged source | Version and concept DOI; source archive, not peer review |
+| WinGet submission | Native hosted Windows x64/ARM64 passed; Microsoft PR open, no catalog listing |
 
 See [distribution](distribution.md), [validation matrix](validation-status.md)
 and [report contract](guide.md). No package version, DOI, marketplace listing
