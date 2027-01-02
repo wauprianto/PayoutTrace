@@ -181,7 +181,7 @@ console.log(reconcileCurrencies(currencyInput).ledgers.map(l => ({currency:l.cur
 `node --test test/analytics.test.js` verifies synthetic exact allocation, missing-cost
 gates, past-only lag evaluation, conservative balance partitions, minor-unit isolation,
 FX rounding, validation boundaries and original IDR-engine compatibility. These new
-analytics functions are JavaScript/TypeScript only for this candidate; Python SDK
+analytics functions are JavaScript/TypeScript only in the published 0.3 alpha; Python SDK
 parity for them has not been implemented or released.
 
 ## Bahasa Indonesia

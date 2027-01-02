@@ -20,6 +20,12 @@ Do not request real spreadsheets, account email, shop names, order numbers, cred
 
 Jangan meminta spreadsheet asli, email akun, nama toko, nomor pesanan, kredensial, detail bank, atau data pelanggan. Buat ulang kasus dengan identitas, tanggal, nilai dan label buatan yang mempertahankan perilaku bug. Hapus informasi rahasia dari nama file dan screenshot. Untuk kerentanan keamanan, gunakan prosedur pada [SECURITY.md](../SECURITY.md), bukan issue publik.
 
+## Pilot acceptance target / Target penerimaan pilot
+
+Target 5–10 volunteers (minimum five participants), at least 80% independent completion of core tasks, median ease at least 4/5, and no unresolved critical/high correctness or privacy defects. These are proposed gates, not measured results. Public feedback issue: [#4](https://github.com/wauprianto/PayoutTrace/issues/4). Current vendor compatibility needs separate authorized, anonymized validation under the [marketplace protocol](marketplace-validation.md).
+
+Target 5–10 relawan (minimal lima), keberhasilan mandiri ≥80%, median kemudahan ≥4/5, tanpa temuan kritis/tinggi yang belum selesai. Belum ada klaim hasil pilot.
+
 ## Maintainer checklist / Checklist maintainer
 
 Record only aggregate pilot results: number attempted, successful without help, assisted, failed and skipped per task. Review each compatibility claim separately; do not count a fabricated fixture as real-world validation. Treat incorrect monetary totals, cross-shop leakage, ID collisions and data loss as release blockers. Track reproducer, expected versus actual, fix and regression test before closing. Do not imply a response SLA, verified seller adoption, or a sponsorship commitment.

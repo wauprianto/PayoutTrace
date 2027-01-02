@@ -7,7 +7,7 @@ PayoutTrace reconciles exported sales and marketplace settlement files locally. 
 | Route | Requirements | Network |
 | --- | --- | --- |
 | Manual CSV | Odoo export access and a normalized CSV | No PayoutTrace network operation |
-| Odoo Sales Export add-on | Custom Python add-ons enabled, Odoo 19 candidate module | No external network operation by the add-on |
+| Odoo Sales Export add-on | Custom Python add-ons enabled, Odoo 19 alpha add-on ZIP | No external network operation by the add-on |
 | JSON-2 API adapter | Odoo 19 external API enabled, dedicated least-privilege Odoo account + key | HTTPS to the explicitly configured Odoo instance |
 
 ### 1. Manual offline CSV
@@ -29,9 +29,9 @@ node bin/payouttrace.js run --profile odoo --orders examples/odoo.csv --events e
 
 Ensure the Odoo total matches the chosen gross basis, including taxes, shipping and discounts. If marketplace fees are missing, add planned costs from the merchant agreement. Absent fee columns default to zero and can cause review flags. The CSV profile uses the supplied date and does not convert time zones.
 
-### 2. Odoo 19 Sales Export add-on (release candidate)
+### 2. Odoo 19 Sales Export add-on (alpha)
 
-The installable module source is in [addons/payouttrace_odoo](../addons/payouttrace_odoo). It is a local export integration, not a hosted marketplace connection. It requires the ability to install **custom Python add-ons** (for example a self-hosted Odoo 19 development instance); Odoo Online deployments that disallow custom Python modules are not supported. The released module was installed on a disposable local Odoo Community 19.0-20270101 / PostgreSQL 17.12 instance with synthetic records; no external seller instance was accessed.
+The installable module source is in [addons/payouttrace_odoo](../addons/payouttrace_odoo). It is a local export integration, not a hosted marketplace connection. It requires the ability to install **custom Python add-ons** (for example a self-hosted Odoo 19 development instance); Odoo Online deployments that disallow custom Python modules are not supported. The unchanged add-on implementation was tested on a disposable local Odoo Community 19.0-20270101 / PostgreSQL 17.12 instance with synthetic records; no external seller instance was accessed.
 
 The module's `__manifest__.py` targets Odoo 19 and depends on `sale_management`. Keep the module directory name `payouttrace_odoo` inside a configured addons path. Use a **fresh disposable database**, enable Developer Mode, update the Apps list and install **PayoutTrace Sales Export**. Equivalently, a developer with Odoo 19 and PostgreSQL installed can run the following against a new database that is safe to discard:
 
@@ -69,7 +69,7 @@ Odoo framework TransactionCase tests in `addons/payouttrace_odoo/tests/` require
 - [x] Actual local clean Odoo 19 install, three framework tests, browser verification and record-rule regression with synthetic data.
 - [ ] Review English screenshot evidence from the synthetic installation for store suitability; verify module metadata and ZIP structure, excluding caches and local data. Source ZIP is available on the reviewed GitHub pre-release.
 - [ ] Review [Odoo Apps Vendor Guidelines](https://apps.odoo.com/apps/vendor-guidelines) and [Odoo Apps FAQ](https://apps.odoo.com/apps/faq) again before submitting. The repository structure/branch and package version should match the vendor submission requirements.
-- [ ] Maintainer account, explicit submission approval and vendor review. Nothing is uploaded to Odoo Apps by this candidate.
+- [ ] Maintainer account, explicit submission approval and vendor review. Nothing has been submitted to Odoo Apps; the verified ZIP is in the public GitHub alpha release.
 
 ### 3. Optional JSON-2 fetch
 
@@ -92,7 +92,7 @@ Mock transport tests remain in the suite. Additional real local HTTPS JSON-2 val
 PayoutTrace tidak mengubah transaksi, pembayaran, buku besar atau stok di Odoo. Pilih salah satu cara:
 
 1. **Ekspor CSV manual:** gunakan kontrak kolom pada tabel. Pilih profil **Odoo** di PayoutTrace.
-2. **Add-on Odoo 19 (kandidat awal):** instal pada database uji yang mengizinkan modul Python kustom. Buka Sales → Orders → Export for PayoutTrace. Gunakan perusahaan aktif, marketplace, toko, awalan nomor pesanan yang unik, periode UTC, zona pelaporan dan format JSON/CSV. Setelah unduh pilih profil **Standar**. Hak akses dan aturan record Odoo yang sudah berlaku tidak diperluas. Tidak ada data kontak pelanggan yang diambil. Data file berada sementara pada wizard pribadi. Data pencairan, refund, serta biaya tetap harus disediakan terpisah. Instalasi lokal Odoo 19/PostgreSQL asli pada database terisolasi dengan data sintetis lulus, termasuk tiga tes framework, aturan akses, ekspor JSON desktop dan CSV pada viewport mobile. Belum diuji pada perangkat mobile fisik, instalasi produksi penjual, atau versi Odoo lain; belum dipublikasikan ke Odoo Apps.
+2. **Add-on Odoo 19 (alpha):** instal pada database uji yang mengizinkan modul Python kustom. Buka Sales → Orders → Export for PayoutTrace. Gunakan perusahaan aktif, marketplace, toko, awalan nomor pesanan yang unik, periode UTC, zona pelaporan dan format JSON/CSV. Setelah unduh pilih profil **Standar**. Hak akses dan aturan record Odoo yang sudah berlaku tidak diperluas. Tidak ada data kontak pelanggan yang diambil. Data file berada sementara pada wizard pribadi. Data pencairan, refund, serta biaya tetap harus disediakan terpisah. Instalasi lokal Odoo 19/PostgreSQL asli pada database terisolasi dengan data sintetis lulus, termasuk tiga tes framework, aturan akses, ekspor JSON desktop dan CSV pada viewport mobile. Belum diuji pada perangkat mobile fisik, instalasi produksi penjual, atau versi Odoo lain; belum dipublikasikan ke Odoo Apps.
 3. **JSON-2 API:** opsional untuk Odoo 19 menggunakan akun berizin baca minimal dan kunci API yang tidak disebarkan. Konektor hanya membaca perusahaan dan awalan toko yang dipilih, memvalidasi ruang lingkup data, membatasi jumlah halaman/baris serta menolak duplikasi. Gunakan profil **Standar** untuk orders.json. Pilih ekspor offline bila API tidak tersedia; tidak perlu membeli paket hanya untuk PayoutTrace.
 
 Validasi JSON-2 lokal menggunakan HTTPS juga lulus: dua halaman memuat tiga pesanan sintetis yang diizinkan (Rp205.000), kunci salah ditolak 401, perusahaan tak berizin ditolak 403. Ini bukan sertifikasi konfigurasi penjual atau format marketplace.

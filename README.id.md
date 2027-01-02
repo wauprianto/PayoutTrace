@@ -1,90 +1,135 @@
 # PayoutTrace
 
-[English](README.md) · [Tutorial 10 menit](docs/getting-started.md) · [Umpan balik](docs/community-feedback.md) · [Format dan plugin](docs/guide.md) · [Odoo](docs/odoo.md) · [Arsitektur](docs/architecture.md) · [Kontribusi](CONTRIBUTING.md)
+**Telusuri pencairan marketplace. Jelaskan selisih. Jaga data keuangan tetap lokal.**
 
-**Telusuri selisih pencairan hingga ke ID pesanan.** PayoutTrace mencocokkan pesanan dengan mutasi, memeriksa biaya satu per satu dan melacak refund yang baru muncul pada bulan berikutnya. Gunakan aplikasi HTML offline, pustaka JavaScript atau terminal. **Alpha terbaru terverifikasi: 0.3.0-alpha.1.** Mesin rekonsiliasi inti memakai rupiah bulat (IDR); ruang kerja finansial juga mendukung buku besar per mata uang. [Rilis GitHub](https://github.com/wauprianto/PayoutTrace/releases/tag/v0.3.0-alpha.1) · [PyPI](https://pypi.org/project/payouttrace/0.3.0a1/) · [GHCR](https://github.com/wauprianto/PayoutTrace/pkgs/container/payouttrace). [Tap Homebrew](https://github.com/wauprianto/homebrew-payouttrace) tersedia untuk versi sebelumnya 0.2.0-alpha.1 (macOS ARM64 teruji; formula versi baru belum diperbarui). [npm](https://www.npmjs.com/package/payouttrace/v/0.3.0-alpha.1) telah terbit; instal dengan `npm install payouttrace@0.3.0-alpha.1` atau `npm install payouttrace@next` (tag `latest` masih menunjuk alpha sebelumnya). Listing WinGet masih menunggu.
+PayoutTrace adalah mesin rekonsiliasi open source dan ruang kerja finansial offline. Dibangun untuk membantu seller marketplace, tim operasional e-commerce, analis, serta pengembang ERP menelusuri perbedaan hak pencairan dan dana diterima hingga ke pesanan serta baris mutasi.
 
-## Mulai di Windows
+[![GitHub pre-release](https://img.shields.io/badge/alpha-0.3.0--alpha.1-blue)](https://github.com/wauprianto/PayoutTrace/releases/tag/v0.3.0-alpha.1)
+[![CI](https://github.com/wauprianto/PayoutTrace/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wauprianto/PayoutTrace/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![Sponsor](https://img.shields.io/badge/support-GitHub%20Sponsors-ea4aaa)](https://github.com/sponsors/wauprianto)
 
-Unduh **PayoutTrace.html** dari rilis GitHub, verifikasi SHA256SUMS.txt, lalu klik dua kali dan buka di Edge atau Chrome. Tidak perlu instalasi, internet, atau akun marketplace. Jika mulai dari [kode sumber alpha 0.3](https://github.com/wauprianto/PayoutTrace/archive/refs/tags/v0.3.0-alpha.1.zip), ekstrak ZIP dan buka terminal di folder proyek dengan Node.js 20 atau lebih baru.
+[**Unduh Studio offline**](https://github.com/wauprianto/PayoutTrace/releases/download/v0.3.0-alpha.1/PayoutTrace.html) · [English](README.md) · [Tutorial](docs/getting-started.md) · [Dokumentasi](docs/index.md) · [Bukti validasi](docs/validation-status.md) · [Dukung proyek](docs/sponsorship.md)
 
-```powershell
-node scripts/build.js
-Start-Process .\dist\PayoutTrace.html
-```
+![Unified Studio PayoutTrace: alur dana, tabel pemeriksaan, bukti per pesanan, data sintetis](media/studio-desktop-light.png)
 
-Halaman awal memakai data simulasi. Command Center menelusuri nilai bruto, neto diharapkan, pencairan aktual, dan selisih absolut yang belum dijelaskan dari laporan aktif. Klik tahap untuk memeriksa penjelasannya, atau kartu temuan dan satu pesanan untuk melihat rincian biaya serta ID mutasi. Selisih neto berbeda dari residual absolut. Tombol **ID** mengubah bahasa ke Inggris.
+*Tangkapan layar Unified Studio 1 Januari 2027 sebelum rilis alpha 0.3. Seluruh 12.450 pesanan dan identitas toko adalah data sintetis. Tata letak ini dipertahankan pada rilis; tidak ada data seller asli. [Mode gelap dan mobile](docs/studio-preview.md).*
 
-### Coba dua periode
+> **Status: alpha publik, belum untuk keputusan akuntansi produksi.** Fungsi inti dan lanjutan lolos pengujian otomatis serta sintetis. Format laporan seller Shopee, Tokopedia, TikTok Shop saat ini, mutasi bank asli dan penerimaan pengguna independen belum tervalidasi. Temuan merupakan bukti untuk diperiksa, bukan kesimpulan fraud, kerugian pasti, ataupun opini audit.
 
-1. Klik **Impor data**. Pilih format **Standar** dan [orders.csv](examples/orders.csv).
-2. Pada bagian mutasi, pilih [november.csv](examples/november.csv) dan [december.csv](examples/december.csv) sekaligus. Bisa juga menambahkan berkas Desember setelah mengimpor November dengan mencentang opsi tambah data.
-3. Jalankan rekonsiliasi. Buka **Refund**, lalu pilih N-001. Hak penjual sesudah refund dan dana diterima sama-sama Rp80.000.
-4. Buka **Audit data**. Mutasi P-07 muncul dua kali dan hanya dihitung sekali. Mutasi P-08 belum punya pesanan sehingga dikeluarkan dari total.
-5. Klik **Ekspor** untuk menyimpan CSV sesuai filter atau JSON lengkap sampai tanggal pemeriksaan. Data dalam tab akan terhapus jika halaman ditutup atau dimuat ulang. Simpan berkas asli untuk pemeriksaan berikutnya.
+## Kenapa PayoutTrace?
 
-### Pakai data toko sendiri
+Angka pencairan total dapat menyembunyikan kurang bayar yang tertutupi lebih bayar, refund lintas bulan, duplikasi mutasi, dan perubahan biaya. PayoutTrace memisahkan kasus-kasus ini sehingga pemeriksaan tidak berhenti di satu angka agregat.
 
-Unduh templat melalui **Impor data**. Satu baris pesanan harus mewakili satu pesanan utuh. Gunakan ID bertipe teks agar nol di depan tidak hilang. Kunci pencocokan terdiri atas marketplace, toko, dan ID pesanan. Masukkan biaya acuan pada pesanan dan biaya aktual pada mutasi pencairan.
+- **Perhitungan transparan:** rekonsiliasi rupiah bulat, ID pesanan yang dibatasi per marketplace/toko, cutoff, mapping eksplisit, serta bukti per pesanan.
+- **Data dikelola lokal:** HTML offline, SDK dan CLI tidak membutuhkan akun marketplace atau basis data cloud. Simpan atau ekspor workspace secara sengaja; lindungi laporan dan manifest asli.
+- **Integrasi fleksibel:** lisensi MIT, JavaScript, TypeScript, SDK rekonsiliasi Python, serta opsi ERP baca-saja. Modul finansial baru hanya JS/TS.
 
-| Jenis mutasi | Dampak | Contoh |
-| --- | --- | --- |
-| `payout` | Menambah dana diterima | Dana bersih Rp100.000 |
-| `refund` | Mengurangi hak penjual | Pengembalian Rp20.000 |
-| `debit` | Mengurangi dana diterima | Penarikan kembali Rp20.000 |
+## Coba alpha yang sudah terverifikasi
 
-Semua nominal mutasi ditulis positif. Jika refund sudah mengurangi nilai payout, jangan catat debit yang sama lagi. Sertakan laporan lama agar mutasi lanjutan dapat dipasangkan. Format **Indonesia** menerima contoh [pesanan.csv](examples/pesanan.csv) dan [mutasi.csv](examples/mutasi.csv) dengan pemisah titik koma. File XLSX perlu diekspor ke CSV UTF-8 lebih dahulu.
+| Jalur | Mulai | Status |
+|---|---|---|
+| Studio offline | [HTML dan SHA256SUMS.txt](https://github.com/wauprianto/PayoutTrace/releases/tag/v0.3.0-alpha.1) | Langsung buka di browser |
+| Windows | Rilis yang sama, launcher x64/ARM64 | CI hosted lulus; belum ditandatangani dan belum diuji perangkat fisik |
+| Node 20+ / TypeScript | `npm install payouttrace@0.3.0-alpha.1` | [npm dengan provenance](https://www.npmjs.com/package/payouttrace/v/0.3.0-alpha.1) |
+| Python 3.10+ | `python -m pip install payouttrace==0.3.0a1` | [PyPI alpha](https://pypi.org/project/payouttrace/0.3.0a1/) |
+| Container | `ghcr.io/wauprianto/payouttrace:0.3.0-alpha.1` | [GHCR](https://github.com/wauprianto/PayoutTrace/pkgs/container/payouttrace), manifest AMD64/ARM64 |
 
-### Membaca hasil simulasi
-
-| Pemeriksaan | Hasil |
-| --- | ---: |
-| Total pesanan | 12.450 |
-| Belum cair | 127 |
-| Potongan perlu diperiksa | 43 |
-| Indikasi pencairan ganda | 12 |
-| Selisih belum terjelaskan | Rp3.750.000 |
-
-Selisih Rp3.750.000 berasal dari 12 kelebihan dan 13 kekurangan pembayaran masing-masing Rp150.000. Nilainya merupakan jumlah absolut untuk ditelusuri. Saldo tertunda, potongan yang dapat dijelaskan, dan mutasi tanpa pesanan dipisahkan. Sebanyak 64 dari 100 pesanan dengan refund melintasi bulan. Nama marketplace pada simulasi hanya contoh. Sesuaikan [pemetaan kolom](docs/guide.md) dengan versi laporan toko.
-
-### Integrasi dan pengujian
+Unduh HTML beserta checksum, periksa SHA-256, lalu buka HTML secara langsung. Jangan melewati peringatan keamanan untuk menjalankan executable yang belum ditandatangani. Demo memakai data buatan. Jika ingin membangun dari [source bertag](https://github.com/wauprianto/PayoutTrace/archive/refs/tags/v0.3.0-alpha.1.zip) dengan Node 20+:
 
 ```sh
-node bin/payouttrace.js demo --out simulasi
-node bin/payouttrace.js run --orders examples/orders.csv --events examples/november.csv --events examples/december.csv --as-of 2026-12-31 --out hasil-01
-npm test
+node scripts/build.js
 ```
 
-Gunakan folder keluaran baru untuk setiap pemeriksaan. Opsi `--fail-on-findings` memberi kode keluar 2 untuk temuan. Kesalahan masukan memberi kode 1. Lihat [contoh JavaScript](README.md#use-it-in-an-application), [panduan plugin](docs/guide.md), dan [integrasi Odoo](docs/odoo.md).
+Buka `dist/PayoutTrace.html`, gunakan **Impor data** dengan file lokal dan tinjau bukti per pesanan. Bahasa ID/EN dan tema terang/gelap tersedia dalam satu Studio. [Tutorial lengkap](docs/getting-started.md#bahasa-indonesia).
 
-### Audit dan distribusi lintas platform
+### Reproduksi enam pesanan
 
-SDK Python native tersedia di `python/`; kontrak rekonsiliasi yang sama diuji
-terhadap SDK JavaScript. Instal versi alpha PyPI dalam virtual environment Python 3.10+ dengan `python -m pip install payouttrace==0.3.0a1`
-dan coba `python -m payouttrace demo --out demo-python`. Baca [arsitektur](docs/architecture.md) dan
-[status distribusi](docs/distribution.md) untuk tahapan paket.
+Dari folder source bertag yang telah diekstrak:
 
-Untuk CLI Homebrew alpha 0.2 sebelumnya, jalankan `brew install wauprianto/payouttrace/payouttrace`.
+```sh
+node bin/payouttrace.js run --orders examples/orders.csv --events examples/november.csv --events examples/december.csv --as-of 2026-12-31 --out review-js
+node bin/payouttrace.js verify --dir review-js
+```
 
-Viewer Docker lokal tersedia melalui GHCR publik (AMD64 dan ARM64):
+| Kontrol sintetis | Rupiah bulat |
+|---|---:|
+| Hak bruto | 910.000 |
+| Hak neto yang diharapkan | 870.000 |
+| Dana diterima dalam cakupan pesanan | 948.000 |
+| Selisih neto bertanda | +78.000 |
+| Belum cair, ditampilkan terpisah | 120.000 |
+| Residual absolut belum dijelaskan | **210.000** |
+
+Indikasi lebih bayar 205.000 dan kurang bayar 5.000 membentuk residual 210.000. Selisih neto berbeda karena nilai positif dan negatif saling mengimbangi. Saldo belum cair, biaya, mutasi berulang dan mutasi tanpa pesanan ditinjau terpisah. Angka ini bukan omzet seller, estimasi kerugian, ataupun bukti fraud. [Contoh lengkap](docs/getting-started.md).
+
+### SDK dan CLI
+
+```js
+import { readFileSync } from 'node:fs';
+import { readReport, reconcile } from 'payouttrace';
+
+const load = (file, role) => readReport(readFileSync(file, 'utf8'), role, 'standard', file);
+const report = reconcile({
+  orders: load('examples/orders.csv', 'orders'),
+  events: ['examples/november.csv', 'examples/december.csv'].flatMap(f => load(f, 'events')),
+  asOf: '2026-12-31', tolerance: 0, feeTolerance: 0
+});
+console.log(report.summary);
+```
+
+Jalankan contoh dalam proyek Node yang memiliki paket terinstal dan folder `examples/` dari source bertag. CLI yang diinstal:
+
+```sh
+npx payouttrace demo --out demo-js
+npx payouttrace verify --dir demo-js
+python -m payouttrace demo --out demo-python
+python -m payouttrace verify --dir demo-python
+```
+
+Gunakan folder output baru. Kedua CLI menghasilkan laporan dan manifest SHA-256. Manifest dapat mendeteksi perubahan relatif terhadap manifest asli yang dipercaya, tetapi bukan tanda tangan digital ataupun pengganti review pembukuan. [Kontrak input](docs/guide.md) · [SDK Python](python/README.md).
+
+## Kemampuan Studio
+
+| Fitur | Cakupan saat ini |
+|---|---|
+| Mapping marketplace | Profil CSV/JSON eksplisit; contoh Shopee, Tokopedia dan TikTok Shop **bukan format seller tersertifikasi** |
+| Rekonsiliasi bank dan multi-toko | Pencocokan konservatif berdasarkan referensi; scope toko/rekening eksplisit |
+| Konfigurasi biaya dan settlement | Skenario biaya bertanggal, jatuh tempo dan referensi pencairan |
+| Dispute dan riwayat | Catatan investigasi lokal, ekspor/restore snapshot eksplisit |
+| Excel dan ERP | XLSX lokal terbatas, mapping ERP baca-saja, opsi penjualan Odoo 19 |
+| Kontribusi SKU dan arus kas | Estimasi kontribusi berbasis biaya dan jadwal piutang kondisional, bukan laba bersih teraudit atau jaminan prakiraan |
+| Multi-mata uang | Buku besar terpisah per mata uang dan skenario kurs bertanggal; mesin inti tetap IDR |
+
+Tabel merangkum **12 kemampuan yang telah diimplementasikan**. Modul lanjutan `payouttrace/finance`, `payouttrace/analytics` dan `payouttrace/exchange` tersedia di JS/TS. Python mempertahankan kontrak rekonsiliasi IDR v1. [Ruang kerja](docs/financial-workspace.md) · [Arsitektur](docs/architecture.md) · [Bukti validasi fitur](docs/validation-status.md).
+
+## Bukti kualitas, bukan klaim adopsi
+
+- **147 tes otomatis**: Node 99, Python 28, packaging 11 dan logika lokal Odoo 9.
+- **510/510 assertion adapter sintetis**, bukan 510 transaksi nyata atau sertifikasi laporan marketplace.
+- [CI main rilis 11/11 lulus](https://github.com/wauprianto/PayoutTrace/actions/runs/53215451375), termasuk Chromium, Windows/macOS/Linux dan Python 3.10/3.12/3.14. Emulasi viewport bukan sertifikasi perangkat fisik.
+- Instalasi bersih npm dan PyPI mereproduksi demo 12.450 pesanan serta enam checksum manifest per CLI. Residual absolut Rp3.750.000 adalah simulasi, bukan data penjual asli.
+- [Delapan aset rilis dan verifikasi registry](docs/releases/0.3.0-alpha.1.md), termasuk kecocokan byte paket dan manifest container.
+
+Belum mengklaim pengguna eksternal atau kompatibilitas laporan vendor nyata. Baca [matriks validasi](docs/validation-status.md) untuk batasan bukti.
+
+## Mari bangun rilis berikutnya
+
+Bila kamu bekerja dengan laporan marketplace, ERP, operasional keuangan, atau data engineering, bantu mencoba kasus sintetis, melaporkan ambiguitas, meninjau mapping atau menyumbangkan tes regresi.
+
+[Pilot 10–15 menit](docs/community-feedback.md) · [Issue feedback #4](https://github.com/wauprianto/PayoutTrace/issues/4) · [Kontribusi](CONTRIBUTING.md) · [Roadmap](ROADMAP.md) · [Keamanan](SECURITY.md)
+
+**Sponsorship mendukung pemeliharaan alat rekonsiliasi lokal yang dapat diperiksa:** validasi finansial independen, pengujian kompatibilitas, aksesibilitas dan dokumentasi. Dukungan sukarela, bukan pembelian akses, sertifikasi keuangan, atau jaminan SLA. [Prioritas pendanaan dan bukti](docs/sponsorship.md) · [GitHub Sponsors](https://github.com/sponsors/wauprianto).
+
+## Catatan distribusi
+
+Tag npm `next` menunjuk 0.3.0-alpha.1, tetapi `latest` masih menunjuk alpha 0.2 sebelumnya, bukan stable. Gunakan versi eksplisit. Untuk viewer container lokal:
 
 ```sh
 docker pull ghcr.io/wauprianto/payouttrace:0.3.0-alpha.1
 docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/wauprianto/payouttrace:0.3.0-alpha.1
 ```
 
-Buka http://127.0.0.1:8080; jangan buka port ke publik. Manifest image publik dan build CI lulus; runtime image publik baru belum diuji secara independen. Instalasi lokal Odoo 19/PostgreSQL, tiga tes framework, ACL API, ekspor JSON desktop dan CSV pada viewport mobile lulus dengan data sintetis, bukan sertifikasi akuntansi produksi.
+Buka http://127.0.0.1:8080. Jangan buka port ke publik. Manifest image publik terverifikasi, runtime image publik baru belum diuji secara independen. [Tap Homebrew](https://github.com/wauprianto/homebrew-payouttrace) masih alpha 0.2 (macOS ARM64 teruji). WinGet, Docker Hub, Odoo Apps dan Zenodo belum dipublikasikan untuk alpha 0.3. [Status lengkap distribusi](docs/distribution.md).
 
-CLI JavaScript dan Python menghasilkan `manifest.json` privat yang mencatat hash SHA-256 berkas
-masukan, konfigurasi dan hash keluaran. Jalankan
-`node bin/payouttrace.js verify --dir hasil-01` untuk memeriksa hash keluaran.
-Manifest bukan tanda tangan digital dan tidak menggantikan pemeriksaan
-pembukuan; simpan sumber asli dan manifest di lokasi terlindungi.
-
-Tim ERP, pengembang software akuntansi, seller, dan platform omnichannel bisa menyumbang contoh sintetis atau [mendukung pemeliharaan](https://github.com/sponsors/wauprianto). Jangan mengunggah data toko atau kredensial asli. Lisensi [MIT](LICENSE).
-
-### Unified Studio — 0.3.0-alpha.1
-
-Source main memiliki satu ruang kerja offline mode terang/gelap: rekonsiliasi bank, multi-toko, aturan biaya bertanggal, pelacakan settlement, catatan sengketa, XLSX, kontribusi per SKU, peramalan arus kas, impor ERP, buku besar terpisah per mata uang dan snapshot, serta adapter marketplace. Unduh HTML offline terverifikasi di atas atau bangun source bertag 0.3. Versi alpha sebelumnya tetap tersedia.
-
-Modul SDK baru tersedia hanya untuk JavaScript/TypeScript: `payouttrace/finance`, `payouttrace/analytics`, `payouttrace/exchange`. Python mempertahankan API rekonsiliasi IDR v1. Baca [catatan rilis](docs/releases/0.3.0-alpha.1.md), [panduan ruang kerja](docs/financial-workspace.md), [analitik](docs/analytics.md), serta [Excel/ERP](docs/excel-erp.md). Kompatibilitas laporan marketplace asli dan penerimaan pilot masih belum terverifikasi.
+Dipelihara oleh [Prianto Sanema Wau](https://github.com/wauprianto) · [Lisensi MIT](LICENSE) · [Sitasi](CITATION.cff)

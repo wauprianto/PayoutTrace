@@ -1,5 +1,5 @@
-# Unified PayoutTrace Studio — private candidate verification
-1 January 2027, WIB. Candidate only; no release, version, registry, GitHub or deployment changes.
+# Unified PayoutTrace Studio — historical candidate verification
+Date of testing: 1 January 2027, WIB (before release). This record describes the candidate testing stage; the same reviewed layout is included in the subsequent [published alpha](releases/0.3.0-alpha.1.md).
 
 ## Design and behavior
 The light and dark visual references are merged into one studio. Both palettes share exactly the same sidebar navigation, three financial KPIs, proportional gross composition diagram, review table and selected transaction receipt. Summary and reconciliation navigation anchor the same studio instead of rendering two different dashboards. A theme change updates only the theme attribute, color scheme and toggle icon; filters, scope, receipt, DOM nodes and scroll location remain in place. On smaller screens the receipt stacks below the transaction ledger and an accessible shortcut jumps directly to it.

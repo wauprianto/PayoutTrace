@@ -1,65 +1,75 @@
 # PayoutTrace — local-first architecture / Arsitektur lokal
 
-The reconciliation boundary is a normalized **whole-rupiah IDR ledger**, not an
-up-to-date integration with every marketplace. All public examples are synthetic.
-No marketplace credentials are needed for the file-based workflow.
+The core is a normalized **whole-rupiah IDR ledger**, not a live integration
+with every marketplace. Published examples are synthetic. Runtime is local;
+an optional explicitly configured read-only Odoo 19 JSON-2 route is the only
+networked input described here.
 
 ```mermaid
 flowchart TD
-    A["Marketplace export • versioned mappings"] --> N["CSV / JSON normalization"]
-    B["ERP / Odoo • read-only export"] --> N
+    A["Local marketplace orders and settlement files"] --> N["Explicit mapping and normalization"]
+    B["Read-only ERP / Odoo export"] --> N
     C["Local CSV / JSON"] --> N
-    N --> E["Reconciliation ALGORITHM / API v1<br/>Orders • settlements • fees • refunds"]
-    E --> J["JavaScript / TypeScript SDK (npm candidate)"]
-    E --> P["Native Python SDK (PyPI candidate)"]
-    E --> W["Offline HTML app (local browser)"]
-    J --> R["CLI • financial audit • reports"]
-    P --> R
-    W --> R
-    R --> D["CSV / JSON • evidence • review"]
-    W --> K["Docker / portable desktop distribution"]
-    J --> L["Homebrew CLI distribution"]
-    W --> M["Windows / WinGet distribution"]
-    B -.-> X["Odoo Apps candidate"]
+    N --> JS["JS reconciliation engine • IDR API v1"]
+    N --> PY["Python reconciliation engine • IDR API v1"]
+    D["Local XLSX / bank / cost / schedule records"] --> X["JS/TS extended tools"]
+    JS --> X
+    JS --> ST["Unified Studio • offline HTML"]
+    X --> ST
+    JS --> JC["Node CLI + npm SDK"]
+    PY --> PC["Python CLI + PyPI SDK"]
+    ST --> E["Explicit local exports / snapshots"]
+    JC --> F["Reports + SHA-256 manifest"]
+    PC --> F
+    ST --> H["Windows launchers / local GHCR viewer"]
+    B -. "Optional user-configured HTTPS" .-> O["Odoo 19 JSON-2 read-only"]
+    O --> N
 ```
 
-JS and Python are independently implemented engines for the same documented
-contract; shared fixtures and cross-language comparisons guard compatibility.
-The diagram expresses target distribution surfaces, not a claim of publication.
+JS and Python independently implement the same core report contract, verified
+with reference fixtures and cross-SDK comparisons; extended finance,
+analytics and exchange subpaths are JavaScript/TypeScript only. No full new
+Python parity is claimed. The user chooses additional bank, XLSX, ERP and other
+financial files explicitly; there is no background syncing or inference of
+unseen fees, purchases or cash transfers.
 
 ## Data flow and audit contract
 
-1. Preserve original exported files. Normalize orders and events using a
-   versioned, explicit column map. Do not infer vendor-specific fee schedules.
-2. Validate all fields, scope exact IDs by marketplace and shop, retain source
-   references and reject conflicting duplicates before computing.
-3. Apply the selected inclusive cutoff and integer IDR arithmetic. Separate
-   outstanding balances, unexplained absolute residuals, fee variances,
-   refunds, replays and unmatched events.
-4. Review findings against original marketplace and accounting records.
-   CSV and JSON are evidence for investigation, not automatic journal entries.
-5. Both CLI implementations export a SHA-256 manifest of source bytes and output artifacts
-   with effective options. `payouttrace verify --dir OUTPUT_DIR` rechecks
-   outputs. The manifest is a reproducibility aid, not a digital signature
-   or a substitute for an immutable audit archive. Keep it and the originals
-   privately. The offline UI does not persist imported data in browser storage.
+1. Preserve original order and event files. Map fields explicitly and verify
+   the gross, planned/charged fee, refund and debit semantics independently.
+2. Validate amounts/dates/scoped IDs (market/shop/order/event); identical
+   replays count once, conflicts stop. Later cutoff rows and orphans are audited.
+3. Compute expected net, actual received net, signed variance, fee correction
+   and unexplained absolute residual. Unpaid outstanding is tracked separately.
+4. Inspect per-record receipt evidence. Bank matching, fee scenarios and
+   analytical estimates are separate tools, not automatic accounting adjustments.
+5. The two CLIs create SHA-256 manifests with input bytes, options and artifact
+   checksums. `payouttrace verify --dir OUTPUT_DIR` checks the retained manifest
+   relative to its outputs. It is not an authentication or accounting opinion.
+6. Studio holds uploaded data in memory; explicit snapshots are exports and
+   restores, not automatic browser persistence. Keep snapshots, reports and
+   manifests private. The local browser workflow requires no marketplace credentials.
 
-## Deployment boundary
+## Distribution versus runtime
 
-- HTML: local file, no login or data upload. Container option is for serving the
-  same static interface to a local browser, not a financial-data API server.
-- SDKs: local process. Nothing requires a hosted database. Odoo is optional
-  and intentionally uses a narrowly scoped read-only adapter/export flow.
-- Registry, DOI and marketplace submissions are separate, externally
-  reviewed release steps. The project must not claim their availability
-  until exact installed artifacts are verified.
+| Published 0.3 alpha | Other routes / boundaries |
+| --- | --- |
+| GitHub offline HTML and unsigned Windows x64/ARM64 launchers | Browser, hosted Windows CI; physical device tests incomplete |
+| npm Node SDK/CLI, PyPI Python SDK/CLI | JS extended API only; published core packages verified |
+| GHCR local viewer AMD64/ARM64 | Manifest verified; not a financial API server or public cloud deployment |
+| Odoo 19 add-on ZIP / manual ERP exports | Local disposable Odoo 19 verified; no Odoo Apps listing or seller production instance |
+| Earlier Homebrew 0.2 tap | No 0.3 formula update; WinGet listing pending, other channels future |
+
+See [distribution](distribution.md), [validation matrix](validation-status.md)
+and [report contract](guide.md). No package version, DOI, marketplace listing
+or platform compatibility is implied by the existence of a build template.
 
 ## Bahasa Indonesia
 
-Laporan marketplace, ERP/Odoo dan CSV/JSON masuk ke format ledger yang seragam,
-kemudian mesin mencocokkan pesanan, pencairan, biaya, serta refund lintas periode.
-Hasilnya tersedia melalui SDK JavaScript/TypeScript, SDK Python, CLI dan aplikasi
-HTML offline. Setiap kanal distribusi mempunyai gerbang rilis dan pengujian
-sendiri. Gunakan data sintetis untuk demo publik, dan simpan laporan asli serta
-manifest secara privat. Hasil rekonsiliasi adalah daftar bukti untuk pemeriksaan
-manusia, bukan keputusan akuntansi atau posting jurnal otomatis.
+Laporan pesanan dan mutasi dinormalisasi secara eksplisit lalu mesin IDR yang
+terpisah di JS/Python menghitung hak penjual, dana aktual, biaya, refund dan
+residu. Tool lanjutan hanya JS/TS; akses Odoo opsional melalui ekspor baca-saja
+atau JSON-2 pada server yang sengaja dikonfigurasi. Semua file ekstensi harus
+dipilih pengguna, laporan dan manifest tersimpan atas keputusan pengguna.
+Tidak ada posting jurnal atau transfer dana otomatis. Rilis saat ini adalah
+alpha; status distribusi bukan sertifikasi format vendor atau pembukuan.
