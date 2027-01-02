@@ -1,0 +1,93 @@
+name: Odoo 19 addon lifecycle
+on:
+  pull_request:
+    paths:
+      - 'addons/payouttrace_odoo/**'
+      - '.github/workflows/odoo19.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'addons/payouttrace_odoo/**'
+      - '.github/workflows/odoo19.yml'
+permissions:
+  contents: read
+jobs:
+  lifecycle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ODOO_IMAGE: odoo:19.0@sha256:08ac084129cd1c26b146134413815016f5f8e54a83e03a4df1f59d3c7c638e40
+      POSTGRES_IMAGE: postgres:17.12-bookworm@sha256:c971265bf9c7e0a53d124a8d1d08ec8ced4d51476eba8ae119301a925f8b83f5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      # Immutable published alpha.2 source; module version 19.0.0.2.0.
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: b2c18431092bbc33703f14482aeb1aa3d640052f
+          path: prior-release
+          persist-credentials: false
+      - name: Isolated clean install, previous-release upgrade, and uninstall
+        shell: bash
+        run: |
+          set -euo pipefail
+          # All databases and credentials here are disposable and isolated.
+          docker pull "$ODOO_IMAGE"
+          docker pull "$POSTGRES_IMAGE"
+          dbpass="$(openssl rand -hex 24)"
+          echo "::add-mask::$dbpass"
+          docker network create --internal payout-odoo-ci
+          trap 'docker rm -f payout-odoo-db >/dev/null 2>&1 || true; docker network rm payout-odoo-ci >/dev/null 2>&1 || true' EXIT
+          docker run -d --name payout-odoo-db --network payout-odoo-ci \
+            -e POSTGRES_USER=odoo -e POSTGRES_PASSWORD="$dbpass" -e POSTGRES_DB=postgres "$POSTGRES_IMAGE"
+          ready=false
+          for attempt in $(seq 1 60); do
+            if docker exec payout-odoo-db pg_isready -U odoo -d postgres; then ready=true; break; fi
+            sleep 2
+          done
+          test "$ready" = true
+          docker exec payout-odoo-db createdb -U odoo payouttrace_clean
+          docker exec payout-odoo-db createdb -U odoo payouttrace_upgrade
+          run_odoo() {
+            local addon_path="$1"
+            shift
+            docker run --rm -i --network payout-odoo-ci \
+              -e HOST=payout-odoo-db -e USER=odoo -e PASSWORD="$dbpass" \
+              -v "$addon_path:/mnt/extra-addons:ro" \
+              "$ODOO_IMAGE" "$@"
+          }
+          assert_module() {
+            local database="$1" expected="$2"
+            local result
+            result="$(docker exec payout-odoo-db psql -U odoo -d "$database" -Atqc \
+              "SELECT state || ':' || COALESCE(latest_version, '') FROM ir_module_module WHERE name='payouttrace_odoo';")"
+            test "$result" = "$expected"
+          }
+          # Fresh install and actual Odoo TransactionCase security/export tests.
+          run_odoo "$GITHUB_WORKSPACE/addons" -d payouttrace_clean --without-demo=all \
+            -i payouttrace_odoo --test-enable --test-tags /payouttrace_odoo --stop-after-init \
+            2>&1 | tee "$RUNNER_TEMP/odoo-clean.log"
+          grep -F '0 failed, 0 error(s) of 3 tests' "$RUNNER_TEMP/odoo-clean.log"
+          assert_module payouttrace_clean installed:19.0.0.2.1
+          # Install the prior public source then update only to this branch add-on.
+          run_odoo "$GITHUB_WORKSPACE/prior-release/addons" -d payouttrace_upgrade --without-demo=all \
+            -i payouttrace_odoo --stop-after-init
+          assert_module payouttrace_upgrade installed:19.0.0.2.0
+          run_odoo "$GITHUB_WORKSPACE/addons" -d payouttrace_upgrade \
+            -u payouttrace_odoo --test-enable --test-tags /payouttrace_odoo --stop-after-init \
+            2>&1 | tee "$RUNNER_TEMP/odoo-upgrade.log"
+          grep -F '0 failed, 0 error(s) of 3 tests' "$RUNNER_TEMP/odoo-upgrade.log"
+          assert_module payouttrace_upgrade installed:19.0.0.2.1
+          # Uninstall only within the isolated synthetic upgrade database.
+          printf '%s\n' \
+            "module = env['ir.module.module'].search([('name', '=', 'payouttrace_odoo')], limit=1)" \
+            "assert module.state == 'installed'" \
+            "module.button_immediate_uninstall()" \
+            "env.cr.commit()" \
+            | run_odoo "$GITHUB_WORKSPACE/addons" odoo shell -d payouttrace_upgrade --no-http
+          test "$(docker exec payout-odoo-db psql -U odoo -d payouttrace_upgrade -Atqc \
+            "SELECT state FROM ir_module_module WHERE name = 'payouttrace_odoo';")" = uninstalled
+          test "$(docker exec payout-odoo-db psql -U odoo -d payouttrace_upgrade -Atqc \
+            "SELECT state FROM ir_module_module WHERE name = 'sale_management';")" = installed
+          echo "PASS: Odoo 19 clean install, upgrade, and module uninstall; Sales remains installed"
