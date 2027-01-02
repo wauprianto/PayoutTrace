@@ -25,8 +25,7 @@ platform submissions and future versions are not promised.
    critical/high calculation or privacy findings. No results claimed yet.
 3. **Platform evidence:** physical-device and additional browser checks,
    actual spreadsheet application interoperability and version-specific native
-   installers; previous Homebrew owner tap stays 0.2 alpha until updated.
-   WinGet and Odoo Apps are not yet published.
+   installers; Homebrew owner tap alpha.2, Docker Hub and Zenodo are verified. Odoo Apps owner dashboard reports the module published; independent anonymous access remains unverified. WinGet submission is open and requires external review.
 4. **SDK evolution:** prioritize documented real use cases and parity coverage
    for the three new JS/TS modules before claiming any Python parity.
 5. **Maintenance:** sync docs and package metadata at the next approved
@@ -43,6 +42,5 @@ ketidaksesuaian dan penguatan distribusi. Beta memerlukan hasil validasi
 independen dan pilot; stable membutuhkan kontrak API dan kompatibilitas yang
 dijaga. Tidak ada janji tanggal rilis atau sertifikasi akuntansi.
 
-WinGet, Docker Hub, Zenodo dan Odoo Apps merupakan opsi distribusi mendatang,
-bukan klaim kanal yang sudah tersedia. Prioritas dan versi berikutnya akan
+Docker Hub, tap Homebrew, dan DOI Zenodo tersedia dan terverifikasi; Odoo Apps berstatus published pada dashboard pemilik, akses anonim belum terverifikasi. WinGet diajukan tetapi belum masuk katalog. Prioritas dan versi berikutnya akan
 ditentukan dari bukti, masukan komunitas dan waktu pemeliharaan.

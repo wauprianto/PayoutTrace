@@ -19,12 +19,12 @@ Published alpha, not yet beta or certified production accounting.
 | Profitability and cash flow | SKU contribution with cost coverage checks; past-only schedule evaluation against baseline using synthetic data | Not business net profit, not future order forecasting, no independent real-data forecast evaluation |
 | XLSX and ERP | Independent openpyxl/xlsxwriter fixtures and 12,450-order synthetic XLSX round-trip; read-only explicit local ERP mapping | Microsoft Excel/LibreOffice desktop not tested; binary spreadsheets, formulas, hidden sheets not supported |
 | Currency / workspace | Exact minor-unit currency ledgers, dated explicit rational FX view, versioned local snapshots | No live FX rate, no inferred conversion, no silent sync; core remains whole IDR |
-| Odoo | 9 local logic tests; earlier real Odoo Community 19/PostgreSQL 17.12 disposable install with 3 framework cases, record rules, JSON/CSV export, JSON-2 401/403 and pagination ([evidence](odoo.md)) | No proprietary seller production integration, upgrade/uninstall certification or Odoo version 18 claim |
+| Odoo | 9 local logic tests; earlier real Odoo Community 19/PostgreSQL 17.12 disposable install with 3 framework cases, record rules, JSON/CSV export, JSON-2 401/403 and pagination ([evidence](odoo.md)) | [Hosted Odoo 19 install/upgrade/uninstall](https://github.com/wauprianto/PayoutTrace/actions/runs/53243311070) also passed; no seller production integration or Odoo 18 claim |
 | Studio | Chromium local regression with six emulated viewport widths, two themes, accessibility controls and zero external HTTP(S)/JS errors in tested cases; [evidence](unified-studio-verification.md) | Firefox/WebKit and physical devices not independently validated |
-| Packaging | 11 packaging tests; Windows hosted x64/ARM64 launcher tests; unsigned binaries | No physical PC test, no WinGet listing; previous Homebrew tap only |
-| Distribution | 8 release assets byte-verified, npm/PyPI fresh installs, GHCR anonymous AMD64/ARM64 index; [release evidence](releases/0.3.0-alpha.1.md) | Fresh public container runtime not independently tested; no 0.3 Homebrew, Docker Hub, WinGet, Odoo Apps, Zenodo publication |
+| Packaging | Hosted Windows x64/ARM64 launcher tests; [native WinGet](https://github.com/wauprianto/PayoutTrace/actions/runs/53243104988) passed; [Homebrew CI](https://github.com/wauprianto/homebrew-payouttrace/actions/runs/53245848496) passed Apple Silicon/Linux x64 | No physical-device test; Windows unsigned; WinGet submitted, not listed; no Homebrew Core |
+| Distribution | [Current release evidence](releases/0.3.0-alpha.2.md): eight assets and fresh SDK installs; GHCR/Docker Hub identical anonymous OCI index, hosted AMD64 runtime; Homebrew owner tap; Zenodo DOI and public ZIP verified; Odoo dashboard published | [Distribution matrix](distribution.md): anonymous Odoo access not verified, WinGet external review pending, no physical ARM64 runtime or beta claim |
 
-The four automated suites total 147 tests. The 510 mapping assertions and 3 Odoo
+At the alpha.2 release the four automated suites totaled 147 tests; three subsequent Zenodo metadata tests bring the packaging suite to 14. The historical release count remains unchanged. The 510 mapping assertions and 3 Odoo
 framework tests are reported separately and should not be added to claim a
 single comprehensive correctness score. All public examples use synthetic data.
 
@@ -62,7 +62,7 @@ No user telemetry is added to the local Studio.
 
 Bukti yang tersedia meliputi 147 tes otomatis, 510 assertion marketplace
 sintetis, instalasi npm/PyPI, delapan aset GitHub, manifest GHCR, serta
-pengujian browser berbasis emulasi. Integrasi Odoo telah diuji pada instalasi
+pengujian browser berbasis emulasi. [Bukti distribusi tambahan](distribution.md) membedakan Docker Hub, Homebrew, Zenodo terverifikasi; Odoo published pada dashboard tanpa verifikasi anonim; WinGet masih review. Integrasi Odoo telah diuji pada instalasi
 lokal terisolasi, bukan toko produksi. Modul lanjutan hanya JS/TS. Semua angka
 demo bersifat sintetis; tidak ada klaim jumlah pengguna aktif, seller kompatibel,
 sponsor, akurasi forecast nyata atau penghematan biaya yang belum terukur.

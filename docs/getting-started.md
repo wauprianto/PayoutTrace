@@ -72,14 +72,14 @@ The GitHub npm tarball `payouttrace-0.3.0-alpha.2.tgz` can also be installed loc
 
 ### 4. Optional: local Docker viewer
 
-The public GHCR image publishes anonymous AMD64 and ARM64 manifests. To serve the viewer **only on this device**, run:
+The public GHCR image and [Docker Hub mirror](https://hub.docker.com/r/wauprianto/payouttrace/tags) publish an identical anonymous AMD64/ARM64 OCI index. Docker Hub can be used by replacing the image reference below with `wauprianto/payouttrace:0.3.0-alpha.2`. To serve the viewer **only on this device**, run:
 
 ```sh
 docker pull ghcr.io/wauprianto/payouttrace:0.3.0-alpha.2
-docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/wauprianto/payouttrace:0.3.0-alpha.2
+docker run --rm --read-only --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:8080:8080 ghcr.io/wauprianto/payouttrace:0.3.0-alpha.2
 ```
 
-Open http://127.0.0.1:8080 and stop the container with Ctrl+C. Do not expose the port publicly. CI image build and registry manifests passed; a fresh pull/run of the published image has not been independently exercised. The viewer processes reports in your browser, not through a hosted reconciliation service.
+Open http://127.0.0.1:8080 and stop the container with Ctrl+C. Do not expose the port publicly. [Mirror CI](https://github.com/wauprianto/PayoutTrace/actions/runs/53251591760) verified the exact image on hosted AMD64; no physical ARM64 runtime test is claimed. The viewer processes reports in your browser, not through a hosted reconciliation service.
 
 ### 5. Before using actual exports
 
@@ -110,11 +110,11 @@ Mengapa Rp210.000 bukan Rp78.000? Pesanan N-003 mengalami kemungkinan bayar gand
 
 ### 3. Ulangi lewat CLI
 
-Gunakan perintah Node.js atau Python pada bagian Inggris (perintah sama). Node minimal versi 20, Python minimal 3.10. Untuk Python, gunakan lingkungan virtual lalu `python -m pip install payouttrace==0.3.0a2` dari [PyPI](https://pypi.org/project/payouttrace/0.3.0a2/) atau wheel GitHub offline. Instalasi bersih dari PyPI telah mereproduksi demo 12.450 pesanan dan residual Rp3.750.000. Untuk npm tersedia tarball lokal, sementara registry npm tersedia dengan `npm install payouttrace@0.3.0-alpha.2`; WinGet masih menunggu; CLI Homebrew versi alpha 0.2 sebelumnya tersedia dengan `brew install wauprianto/payouttrace/payouttrace`. Direktori output harus baru. Buka `summary.json`, `results.csv`, `orphans.csv`, `report.json`. Simpan manifest dan laporan asli secara privat. Pemeriksaan hash tidak membuktikan keaslian laporan atau kebenaran pembukuan.
+Gunakan perintah Node.js atau Python pada bagian Inggris (perintah sama). Node minimal versi 20, Python minimal 3.10. Untuk Python, gunakan lingkungan virtual lalu `python -m pip install payouttrace==0.3.0a2` dari [PyPI](https://pypi.org/project/payouttrace/0.3.0a2/) atau wheel GitHub offline. Instalasi bersih dari PyPI telah mereproduksi demo 12.450 pesanan dan residual Rp3.750.000. Untuk npm tersedia tarball lokal, sementara registry npm tersedia dengan `npm install payouttrace@0.3.0-alpha.2`; [WinGet masih dalam review](https://github.com/microsoft/winget-pkgs/pull/525480), belum masuk katalog; CLI Homebrew alpha.2 untuk Apple Silicon dan Linux x64 terverifikasi dengan `brew install wauprianto/payouttrace/payouttrace`. Direktori output harus baru. Buka `summary.json`, `results.csv`, `orphans.csv`, `report.json`. Simpan manifest dan laporan asli secara privat. Pemeriksaan hash tidak membuktikan keaslian laporan atau kebenaran pembukuan.
 
 ### 4. Opsional: jalankan viewer Docker secara lokal
 
-Image publik GHCR menyediakan manifest AMD64 dan ARM64. Ikuti perintah Docker pada bagian Inggris dengan port **127.0.0.1:8080** saja. Buka http://127.0.0.1:8080 dan hentikan dengan Ctrl+C. Jangan buka akses publik. Build CI dan manifest registry lulus; pengujian pull/run baru dari image publik belum dilakukan secara independen.
+Image publik GHCR dan [Docker Hub](https://hub.docker.com/r/wauprianto/payouttrace/tags) mempunyai indeks OCI AMD64/ARM64 identik. Untuk Docker Hub, gunakan `wauprianto/payouttrace:0.3.0-alpha.2`. Ikuti perintah Docker pada bagian Inggris dengan port **127.0.0.1:8080** saja. Buka http://127.0.0.1:8080 dan hentikan dengan Ctrl+C. Jangan buka akses publik. CI mirror menjalankan image publik pada runner AMD64; bukan tes perangkat ARM64 fisik.
 
 ### 5. Pahami batas alpha
 
