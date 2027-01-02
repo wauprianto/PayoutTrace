@@ -85,7 +85,7 @@ jobs:
             "assert module.state == 'installed'" \
             "module.button_immediate_uninstall()" \
             "env.cr.commit()" \
-            | run_odoo "$GITHUB_WORKSPACE/addons" shell -d payouttrace_upgrade --no-http
+            | run_odoo "$GITHUB_WORKSPACE/addons" odoo shell -d payouttrace_upgrade --no-http
           test "$(docker exec payout-odoo-db psql -U odoo -d payouttrace_upgrade -Atqc \
             "SELECT state FROM ir_module_module WHERE name = 'payouttrace_odoo';")" = uninstalled
           test "$(docker exec payout-odoo-db psql -U odoo -d payouttrace_upgrade -Atqc \
