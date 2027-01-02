@@ -71,7 +71,7 @@ const line = (key, value, cls = '') => `<div class="spread line ${cls}"><span cl
 const btn = (act, content, cls = 'btn', attrs='') => `<button type="button" class="${cls}" data-act="${esc(act)}" ${attrs}>${content}</button>`;
 const fmtSelect = (id, title, values, chosen) => `<span class="select"><select id="${esc(id)}" aria-label="${esc(title)}">${values.map(([k,v])=>`<option value="${esc(k)}" ${chosen===k?'selected':''}>${esc(v)}</option>`).join('')}</select>${icon('down',15)}</span>`;
 
-let data = demoData(), report, simulated = true, view = 'orders', filtered = [], page = 0, dataBytes=0;
+let data = demoData(), report, simulated = true, view = 'transactions', filtered = [], page = 0, dataBytes=0;
 let theme='light', storeScope='', disputes=new Map(), receiptKey='';
 const storeKey=r=>JSON.stringify([r.market.trim(),r.shop.trim()]);
 const disputeKey=r=>JSON.stringify([r.market.trim(),r.shop.trim(),r.order_id.trim()]);
@@ -155,7 +155,7 @@ function compactMoney(value) {
   const scaled=units.find(([unit])=>abs>=unit);
   return scaled?`${sign}Rp${(abs/scaled[0]).toLocaleString(t('id-ID','en-US'),{maximumFractionDigits:3})} ${scaled[1]}`:money(value);
 }
-function fundsFlow(){
+function fundsFlow(part='both'){
   const s=report.summary, planned=totalMoney(report.rows,'plannedFees'), m=metadata();
   // Expected entitlement and deductions partition gross. Actual cash is shown
   // in a separate KPI; residual is not an accounting flow component.
@@ -170,17 +170,18 @@ function fundsFlow(){
   <linearGradient id="branch-violet" x1="0" x2="1"><stop stop-color="#8175bf"/><stop offset="1" stop-color="#b7a7ed"/></linearGradient></defs>
   ${items.map((x,i)=>{const weight=widths[i]*.6,origin=y+weight/2;y+=weight;return `<path d="M 0 ${origin} C 135 ${origin}, 230 ${endY[i]}, 400 ${endY[i]}" stroke="url(#branch-${x[3]})" stroke-width="${weight}" fill="none"/>`;}).join('')}</svg>`:'<span class="studio-unavailable">'+t('Komposisi tidak dapat digambarkan proporsional untuk nilai negatif atau bruto nol.','Proportional composition unavailable for negative values or zero gross.')+'</span>';
   const kpi=(key,title,value,caption,symbol)=>`<button type="button" class="flow-step studio-kpi ${key}" data-act="flow:${key}" aria-haspopup="dialog" aria-label="${esc(title+' · '+money(value)+' · '+t('Lihat bukti','View evidence'))}"><span class="kpi-icon">${icon(symbol,24)}</span><span class="kpi-copy"><span>${title}</span><strong>${money(value)}</strong><small>${caption}</small></span>${icon('arrow',15)}</button>`;
-  return `<section id="studio-summary" class="studio-kpis" aria-label="${t('Ringkasan rekonsiliasi','Reconciliation summary')}">
+  const summary=`<section id="studio-summary" class="studio-kpis" aria-label="${t('Ringkasan rekonsiliasi','Reconciliation summary')}">
   ${kpi('expected',t('Dana seharusnya','Expected net'),s.expected,t('Setelah biaya acuan & refund','After planned fees & refunds'),'fee')}
   ${kpi('actual',t('Dana diterima','Received net'),s.actual,t('Pencairan dikurangi debit','Payouts less debits'),'download')}
-  ${kpi('residual',t('Residual absolut','Absolute residual'),s.unexplained,n(m.gaps)+' '+t('pesanan berselisih','orders with a gap'),'balance')}</section>
-  <section class="flow-panel studio-flow" aria-label="${t('Alur jejak dana','Funds reconciliation flow')}"><div class="flow-head spread"><div><h2>${t('Alur dana','Fund flow')}</h2><p>${t('Jejak dana','Funds trail')} · ${n(s.orders)} ${t('pesanan','orders')}</p></div><span>${t('Komposisi bruto · IDR','Gross composition · IDR')}</span></div>
+  ${kpi('residual',t('Residual absolut','Absolute residual'),s.unexplained,n(m.gaps)+' '+t('pesanan berselisih','orders with a gap'),'balance')}</section>`;
+  const flow=`<section class="flow-panel studio-flow" aria-label="${t('Alur jejak dana','Funds reconciliation flow')}"><div class="flow-head spread"><div><h2>${t('Alur dana','Fund flow')}</h2><p>${t('Jejak dana','Funds trail')} · ${n(s.orders)} ${t('pesanan','orders')}</p></div><span>${t('Komposisi bruto · IDR','Gross composition · IDR')}</span></div>
   <div class="studio-bridge">
     <button type="button" class="flow-step studio-source" data-act="flow:gross" aria-haspopup="dialog" aria-label="${esc(t('Penjualan bruto','Gross sales')+' · '+money(s.gross))}"><span>${icon('fee',24)} ${t('Penjualan bruto','Gross sales')}</span><strong>${money(s.gross)}</strong><small>${t('Lihat bukti pesanan','View order evidence')} ${icon('arrow',12)}</small></button>
     <div class="studio-stream">${branches}</div>
     <div class="studio-endpoints">${items.map(x=>`<div class="studio-endpoint ${x[3]}">${icon(x[4],19)}<div><span>${x[1]}</span><strong>${money(x[2])}</strong></div></div>`).join('')}</div>
   </div>
   <div class="studio-flow-caption"><span>${t('Bruto = neto diharapkan + biaya acuan + refund. Kas aktual dibandingkan terpisah.','Gross = expected net + planned fees + refund. Actual cash is compared separately.')}</span><span>${t('Selisih neto','Net variance')} <b>${signedMoney(s.delta)}</b> · ${t('Belum cair','Outstanding')} <b>${money(s.outstanding)}</b></span></div></section>`;
+  return part==='summary'?summary:part==='flow'?flow:summary+flow;
 }
 function flowDetail(which){
   const s=report.summary, m=metadata(), rows=report.rows;
@@ -227,6 +228,30 @@ function mobileSortOptions(refunds){
   return fields.flatMap(([key,name])=>[ [key+':desc',`${name} · ${desc}`],[key+':asc',`${name} · ${asc}`] ]);
 }
 
+// TraceFlow is navigational guidance over the existing reconciliation engine.
+// Successful import/mapping is not proof of financial correctness or review.
+function traceflowSteps(){
+  const s=report.summary, review=s.orders-s.matched, m=metadata();
+  const step=(action,num,title,caption,complete=false,current=false)=>`<button type="button" data-act="${action}" class="tf-step ${complete?'tf-complete':''} ${current?'tf-current':''}" ${current?'aria-current="step"':''}><span class="tf-step-index">${complete?'✓':num}</span><span class="tf-step-copy"><b>${title}</b><small>${caption}</small></span></button>`;
+  return `<section class="tf-workflow" aria-label="${t('Tahapan kerja rekonsiliasi','Reconciliation workflow')}">${step('import','01',t('Impor','Import'),s.orders?t('Data tersedia','Data available'):t('Cakupan kosong','Empty scope'),s.orders>0)}${step('tf-mapping','02',t('Pemetaan','Mapping'),simulated?t('Format demo valid','Demo format valid'):t('Format diterima','Format accepted'),s.orders>0)}${step('tf-review','03',t('Rekonsiliasi','Reconcile'),t('Tinjau selisih','Review differences'),false,true)}${step('export','04',t('Laporan','Report'),t('Ekspor bukti','Export evidence'))}</section>
+  <section class="tf-focus" aria-label="${t('Fokus pemeriksaan','Investigation focus')}"><div><span class="tf-kicker">${t('Fokus pemeriksaan','Investigation focus')}</span><h2><strong>${n(review)}</strong> ${t('pesanan perlu ditinjau','orders need review')}</h2><p>${n(m.gaps)} ${t('pesanan memiliki residual','orders have a residual')} · ${t('belum cair','outstanding')} ${money(s.outstanding)}.</p></div>${btn('tf-review',(review?t('Mulai pemeriksaan','Start reviewing'):t('Lihat daftar pesanan','View order list'))+' '+icon('right',16),'btn primary','aria-controls="reconciliation-ledger"')}</section>`;
+}
+let traceflowObserver;
+function observeTraceflow(){
+  traceflowObserver?.disconnect();
+  const stream=$('.studio-branches');if(!stream||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  if(!('IntersectionObserver' in window)){stream.classList.add('tf-stream-visible');return;}
+  traceflowObserver=new IntersectionObserver(entries=>{
+    for(const entry of entries)if(entry.isIntersecting){entry.target.classList.add('tf-stream-visible');traceflowObserver?.unobserve(entry.target);}
+  },{threshold:.1});
+  traceflowObserver.observe(stream);
+}
+function traceflowReview(){
+  view='transactions';resetFilters(report.summary.orders===report.summary.matched?'all':'review');render();
+  const ledger=$('#reconciliation-ledger');ledger?.setAttribute('tabindex','-1');ledger?.focus({preventScroll:true});
+  ledger?.classList.add('tf-arrival');ledger?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth',block:'start'});
+}
+
 function render() {
   const activeAct=document.activeElement?.dataset?.act;
   const activeInDialog=dialog.contains(document.activeElement);
@@ -236,9 +261,10 @@ function render() {
   document.querySelector('meta[name=color-scheme]').content=theme;
   const orderView = view === 'orders', transactions=view==='transactions', refunds = view === 'refunds';
   const studio=orderView||transactions;
-  const title = studio ? t('Rekonsiliasi dana','Funds reconciliation') : refunds ? t('Pelacakan refund','Refund tracking') : t('Audit data','Data audit');
+  $('#app').classList.toggle('tf-studio',studio);
+  const title = studio ? t('Rekonsiliasi · ruang kerja','Reconciliation workspace') : refunds ? t('Pelacakan refund','Refund tracking') : t('Audit data','Data audit');
   document.title = 'PayoutTrace · ' + title;
-  $('#header').innerHTML = `<a class="skip-link" href="#app">${t('Langsung ke konten','Skip to content')}</a><div class="wrap">${btn('orders',logo+'<span class="brand-type"><strong>PayoutTrace</strong><small>COMMAND CENTER</small></span>','brand','aria-label="PayoutTrace"')}
+  $('#header').innerHTML = `<a class="skip-link" href="#app">${t('Langsung ke konten','Skip to content')}</a><div class="wrap">${btn('orders',logo+'<span class="brand-type"><strong>PayoutTrace</strong><small>STUDIO</small></span>','brand','aria-label="PayoutTrace"')}
     <nav aria-label="${t('Navigasi utama','Main navigation')}">${[['orders',t('Ringkasan','Summary')],['transactions',t('Rekonsiliasi','Reconciliation')],['refunds','Refund'],['audit',t('Audit data','Data audit')],['history',t('Riwayat','History')],['tools',t('Keuangan','Financial tools')]].map(([k,v]) => btn(k,'<span class="nav-icon">'+icon(({orders:'balance',transactions:'search',refunds:'refund',audit:'fee',history:'time',tools:'filter'})[k],18)+'</span>'+v,k===view?'on':'',k===view?'aria-current="page"':'')).join('')}</nav>
     <div class="group"><span class="indicator" title="${t('Diproses lokal, tanpa pengiriman data','Processed locally, no data transmitted')}">${icon('shield',17)}<span>${simulated?t('Data contoh','Sample data'):t('Data lokal','Local data')}</span></span>
     ${btn('theme',icon(theme==='dark'?'sun':'moon',18),'icon','aria-label="'+t('Ubah tema','Switch theme')+'" aria-pressed="'+(theme==='dark')+'"')}${btn('language',icon('globe',16)+lang.toUpperCase(),'link',`aria-label="${t('Switch to English','Beralih ke Bahasa Indonesia')}"`)}
@@ -251,19 +277,20 @@ function render() {
   $('#app').innerHTML = `<section class="hero spread"><div class="hero-copy">
     <div class="studio-kicker"><span class="studio-marker"></span>${simulated?t('DEMO SINTETIS','SYNTHETIC DEMO'):t('DATA LOKAL','LOCAL DATA')} · ${n(base.length)} ${t('pesanan','orders')} <span class="market-count">· ${n(markets.length)} marketplace</span></div>
     <h1>${title}</h1>
-    <p class="hero-description">${studio?t('Cocokkan pencairan, telusuri selisih, dan periksa bukti transaksi dalam satu ruang kerja.','Reconcile payouts, trace variances and inspect transaction evidence in one workspace.'):refunds?t('Telusuri refund dari periode asal hingga mutasi terkait.','Trace refunds from their original period to related settlements.'):t('Periksa cakupan data, potongan, dan mutasi yang tidak dapat dicocokkan.','Inspect data coverage, fees, and events that cannot be matched.')}</p></div>
-    <div class="flex actions">${btn('settings',cutoff+icon('down',14),'btn','aria-label="'+t('Atur batas tanggal dan toleransi','Set cutoff and tolerances')+'"')}${btn('import',icon('upload')+t('Impor data','Import data'))}${btn('export',t('Ekspor laporan','Export report')+icon('arrow',15),'btn primary')}</div></section>
-    <div class="scope-bar"><label for="store-scope">${t('Cakupan toko','Store scope')}</label>${fmtSelect('store-scope',t('Cakupan toko','Store scope'),[['',t('Semua toko · agregat','All stores · aggregate')],...storeOptions()],storeScope)}<small>${t('Ringkasan, audit, dan ekspor mengikuti cakupan toko ini.','Summary, audit and exports follow this store scope.')}</small></div>
-    ${notice()}${view==='audit'?auditView():(studio?fundsFlow():cards())+`<section class="panel ledger ${studio?'receipt-layout':''}" id="reconciliation-ledger"><div class="ledger-main"><div class="ledger-heading spread"><div><h2>${refunds?t('Jejak refund','Refund ledger'):t('Pesanan perlu ditinjau','Orders to review')}</h2><p class="muted">${t('Pilih pesanan untuk memeriksa rincian dan bukti transaksi.','Select an order to inspect receipt and evidence.')}</p></div><span class="ledger-unit">IDR <span>·</span> ${t('rupiah bulat','whole rupiah')}</span>${studio?btn('receipt-jump',t('Rincian','Receipt')+' '+icon('down',13),'btn receipt-jump','aria-controls="receipt-preview"'):''}</div><div class="toolbar spread">
+    <p class="hero-description">${studio?t('Selesaikan peninjauan data dalam alur yang terarah.','Review your reconciliation in a clear workflow.'):refunds?t('Telusuri refund dari periode asal hingga mutasi terkait.','Trace refunds from their original period to related settlements.'):t('Periksa cakupan data, potongan, dan mutasi yang tidak dapat dicocokkan.','Inspect data coverage, fees, and events that cannot be matched.')}</p></div>
+    <div class="flex actions">${btn('import',icon('upload')+t('Impor data','Import data'))}${btn('export',t('Ekspor laporan','Export report')+icon('arrow',15),'btn primary')}</div></section>
+    <div class="scope-bar"><label for="store-scope">${t('Cakupan toko','Store scope')}</label>${fmtSelect('store-scope',t('Cakupan toko','Store scope'),[['',t('Semua toko · agregat','All stores · aggregate')],...storeOptions()],storeScope)}${btn('settings',cutoff+icon('down',14),'btn','aria-label="'+t('Atur batas tanggal dan toleransi','Set cutoff and tolerances')+'"')}<small>${t('Ringkasan, audit, dan ekspor mengikuti cakupan toko ini.','Summary, audit and exports follow this store scope.')}</small></div>
+    ${notice()}${view==='audit'?auditView():(studio?traceflowSteps()+fundsFlow('summary'):cards())+`<section class="panel ledger ${studio?'receipt-layout':''}" id="reconciliation-ledger"><div class="ledger-main"><div class="ledger-heading spread"><div><h2>${refunds?t('Jejak refund','Refund ledger'):t('Daftar kasus rekonsiliasi','Reconciliation cases')}</h2><p class="muted">${t('Pilih pesanan untuk memeriksa rincian dan bukti transaksi.','Select an order to inspect receipt and evidence.')}</p></div><span class="ledger-unit">IDR <span>·</span> ${t('rupiah bulat','whole rupiah')}</span>${studio?btn('receipt-jump',t('Rincian','Receipt')+' '+icon('down',13),'btn receipt-jump','aria-controls="receipt-preview"'):''}</div><div class="toolbar spread">
       <div class="tabs">${tabs.map(([k,v,c])=>btn('tab:'+k,v+' <span>'+n(c)+'</span>',tab===k&&!flag?'on':'',`aria-pressed="${tab===k&&!flag}"`)).join('')}</div>
       <div class="tools flex"><label class="search">${icon('search',17)}<input type="search" id="search" placeholder="${t('Cari ID, tanggal, nominal atau toko','Find ID, date, amount or store')}" value="${esc(query)}" aria-label="${t('Cari pesanan','Search orders')}"></label>
       ${fmtSelect('market','Marketplace',[['',t('Semua kanal','All channels')],...markets.map(m=>[m,m])],market)}
       ${btn('filter',icon('filter',17)+t('Filter','Filters')+(flag?' • 1':''),'btn '+(flag?'active':''))}
       <span class="mobile-sort">${fmtSelect('mobile-sort',t('Urutkan pesanan','Sort orders'),mobileSortOptions(refunds),sortField+':'+(descending?'desc':'asc'))}</span></div>
     </div><div id="result-status" class="sr-only" role="status"></div><div id="results"></div></div>${studio?'<aside id="receipt-preview" class="receipt-preview" tabindex="-1" aria-label="'+t('Rincian pesanan','Order receipt')+'"></aside>':''}</section>`}
-    ${studio?overview():''}
+    ${studio?fundsFlow('flow')+overview():''}
     <footer class="spread bottom"><span class="flex">${icon('shield',15)}<span>${t('Data diproses di perangkat ini.','Processed on this device.')} <span class="footer-divider">·</span> PayoutTrace ${esc(APP_VERSION)}</span></span><div class="flex footer-actions">${simulated?'':btn('demo',t('Hapus data lokal','Clear local data'),'link')}${btn('help',t('Panduan rekonsiliasi','Reconciliation guide')+' '+icon('help',15),'link')}</div></footer>`;
   if (view !== 'audit') refresh();
+  observeTraceflow();
   if (activeAct && !activeInDialog && !dialog.open) restoreAction(activeAct,activeNav?'nav':'');
 }
 function restoreAction(act, container='') {
@@ -344,24 +371,28 @@ function openModal(title, content, drawer=false) {
 }
 function disputeLabel(value){return ({open:t('Dibuka','Open'),submitted:t('Diajukan','Submitted'),resolved:t('Selesai','Resolved')})[value]||t('Belum ditandai','Not tracked');}
 function receipt(r){
-  return `<div class="receipt-paper"><div class="receipt-head">${logo}<b>${t('Rincian','Details')} #${esc(r.order_id)}</b></div><div class="receipt-body"><p class="muted">${esc(r.market)} · ${esc(r.shop)} · ${day(r.date)}</p>
+  return `<div class="receipt-paper"><div class="receipt-head"><span>${t('Pesanan terpilih','Selected order')}</span><b>#${esc(r.order_id)}</b></div><div class="receipt-body"><p class="muted">${esc(r.market)} · ${esc(r.shop)} · ${day(r.date)}</p>
   ${line(t('Penjualan bruto','Gross sales'),money(r.gross))}
   ${r.fees.filter(f=>f.expected!==0).map(f=>line(label(f.name),signedMoney(-f.expected))).join('')}
   ${line('Refund',signedMoney(r.refunded?-r.refunded:0))}
   ${line(t('Dana seharusnya','Expected net'),money(r.expected),'receipt-total')}
   ${line(t('Dana diterima','Received net'),money(r.actual))}
-  <div class="receipt-difference">${line(t('Selisih neto','Net variance'),signedMoney(r.delta))}${line(t('Residual setelah koreksi','Adjusted residual'),signedMoney(r.residual))}${r.flags.includes('unpaid')?'<small>'+t('Saldo belum cair bukan kerugian.','Outstanding balance is not a loss.')+'</small>':''}</div></div></div>`;
+  <div class="receipt-difference">${line(t('Selisih neto','Net variance'),signedMoney(r.delta))}${line(t('Residual setelah koreksi','Adjusted residual'),signedMoney(r.residual))}${status(r.status)}${r.flags.includes('unpaid')?'<small>'+t('Saldo belum cair bukan kerugian.','Outstanding balance is not a loss.')+'</small>':''}</div></div></div>`;
 }
 function renderReceipt(){
   const panel=$('#receipt-preview');if(!panel)return;
   const current=filtered.slice(page*pageSize,(page+1)*pageSize).find(r=>disputeKey(r)===receiptKey)||filtered[page*pageSize];
   if(!current){panel.innerHTML='<p class="muted">'+t('Tidak ada transaksi dalam filter.','No matching transactions.')+'</p>';return;}
   receiptKey=disputeKey(current);
-  panel.innerHTML=receipt(current)+btn('receipt-detail',icon('search')+t('Periksa transaksi','Inspect transaction'),'btn primary');
+  const prior=panel.dataset.selectedKey;
+  const key=disputeKey(current);
+  panel.dataset.selectedKey=key;
+  panel.innerHTML=`<div class="tf-evidence-title">${icon('fee',16)} <b>${t('Bukti transaksi','Transaction evidence')}</b></div>`+receipt(current)+btn('receipt-detail',icon('search')+t('Periksa transaksi','Inspect transaction'),'btn primary');
+  if(prior!==key){panel.classList.remove('tf-case-enter');void panel.offsetWidth;panel.classList.add('tf-case-enter');}
   for(const el of document.querySelectorAll('[data-row]'))el.classList.toggle('receipt-selected',disputeKey(filtered[Number(el.dataset.row)])===receiptKey);
 }
 function detail(r) {
-  receiptKey=disputeKey(r);renderReceipt();
+  receiptKey=disputeKey(r);if($('#receipt-preview')?.dataset.selectedKey!==receiptKey)renderReceipt();
   const explanation = r.flags.includes('unpaid') ?
     t('Belum ada pencairan. Saldo tertunda dipisahkan dari selisih belum terjelaskan.','No payout. Outstanding amounts are separate from unexplained differences.') :
     r.flags.includes('double_payout') ?
@@ -536,6 +567,8 @@ function action(key) {
     case 'snapshot-save':saveSnapshot();break;
     case 'snapshot-load':loadSnapshot();break;
     case 'tools':if(typeof openFinancialTools==='function')openFinancialTools();else openModal(t('Keuangan lanjutan','Financial tools'),'<p>'+t('Alat pengembangan belum tersedia.','Tools are not available in this build.')+'</p>');break;
+    case 'tf-review':traceflowReview();break;
+    case 'tf-mapping':importDialog();$('#profile')?.focus({preventScroll:true});break;
     case 'receipt-jump':{const receiptPanel=$('#receipt-preview');if(receiptPanel){receiptPanel.focus({preventScroll:true});receiptPanel.scrollIntoView({behavior:'instant',block:'start'});}break;}
     case 'receipt-detail':{selected=filtered.find(r=>disputeKey(r)===receiptKey);if(selected)detail(selected);break;}
     case 'save-dispute':if(selected&&!simulated){const value=$('#dispute-status').value;const note=$('#dispute-note').value;
@@ -598,12 +631,31 @@ function action(key) {
     case 'confirm-demo':data=demoData();storeScope='';receiptKey='';disputes.clear();dataBytes=0;report=reconcile(data);simulated=true;closeModal(()=>navigate('orders'));break;
   }
 }
+// Optional restrained 3D depth on fine-pointer controls; touch and keyboard
+// use the same flat controls, and reduced-motion preferences disable tilt.
+const traceflowMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const traceflowFine=matchMedia('(hover: hover) and (pointer: fine)');
+document.addEventListener('pointermove',event=>{
+  if(traceflowMotion.matches||!traceflowFine.matches)return;
+  const card=event.target.closest('.tf-step,.studio-kpi');if(!card)return;
+  const r=card.getBoundingClientRect();
+  if(!r.width||!r.height)return;
+  const x=Math.max(-1,Math.min(1,2*(event.clientX-r.left)/r.width-1));
+  const y=Math.max(-1,Math.min(1,2*(event.clientY-r.top)/r.height-1));
+  card.style.setProperty('--tf-rx',(-y*3).toFixed(2)+'deg');
+  card.style.setProperty('--tf-ry',(x*4).toFixed(2)+'deg');
+});
+document.addEventListener('pointerout',event=>{
+  const card=event.target.closest('.tf-step,.studio-kpi');
+  if(!card||card.contains(event.relatedTarget))return;
+  card.style.removeProperty('--tf-rx');card.style.removeProperty('--tf-ry');
+});
 document.addEventListener('click',event=>{
   const control=event.target.closest('[data-act]');
   if(control){
     // Touch/click does not focus buttons consistently across browser engines.
     // Record the actual opener, rather than a previously focused control.
-    if(!dialog.open&&['flow','bridge','detail','filter','help','import','export','demo','settings','history','tools','receipt-detail'].includes(control.dataset.act.split(':')[0]))
+    if(!dialog.open&&['flow','bridge','detail','filter','help','import','export','demo','settings','history','tools','receipt-detail','tf-mapping'].includes(control.dataset.act.split(':')[0]))
       control.focus({preventScroll:true});
     return action(control.dataset.act);
   }

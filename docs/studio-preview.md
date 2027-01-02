@@ -26,3 +26,7 @@ viewport and browser test boundaries. [Download and try the published alpha](htt
 **Indonesia:** Tangkapan layar asli dari build kandidat yang disetujui sebelum
 rilis. Seluruh angka dan identitas adalah simulasi. Mode mobile berupa emulasi;
 bukan sertifikasi perangkat fisik. Uji dengan data sintetis dahulu.
+
+## Unreleased TraceFlow candidate / Kandidat TraceFlow belum dirilis
+
+See [TraceFlow](traceflow.md) for the selected guided-workspace design and behavior. The published alpha remains unchanged until a new release is approved.
