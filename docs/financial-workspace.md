@@ -1,6 +1,5 @@
 # Financial workspace / Ruang kerja finansial
-Candidate implementation, not a new release. The original IDR reconciliation engine
-and alpha tag remain unchanged. New modules run on local files and memory.
+Published in [0.3.0-alpha.1](releases/0.3.0-alpha.1.md). The original whole-IDR engine contract and previous alpha tag remain unchanged. Extended modules run on local files and memory via JavaScript/TypeScript only.
 The project will not upload transaction, bank or customer data, nor automatically save
 a workspace on disk. Explicit exports may contain sensitive identifiers; store privately.
 
@@ -30,6 +29,4 @@ Gunakan data sintetis terlebih dahulu. Jangan mengunggah laporan asli ke issue
 publik.
 
 ## Release validation
-The features are candidates until regression tests and user acceptance are
-complete. Synthetic checks establish correctness only for tested cases, not
-current marketplace export certification or accounting compliance.
+All 12 capabilities are implemented in the alpha release and have synthetic regression coverage. Independent user acceptance and actual marketplace and bank compatibility are still pending. See [validation status](validation-status.md). These checks do not establish accounting compliance.

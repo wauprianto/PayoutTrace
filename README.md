@@ -1,43 +1,73 @@
 # PayoutTrace
 
-[Bahasa Indonesia](README.id.md) · [10-minute tutorial](docs/getting-started.md) · [Feedback](docs/community-feedback.md) · [Input specification](docs/guide.md) · [Odoo](docs/odoo.md) · [Architecture](docs/architecture.md) · [Contributing](CONTRIBUTING.md)
+**Trace marketplace payouts. Explain discrepancies. Keep financial data local.**
 
-**Find which orders explain a marketplace payout discrepancy.** PayoutTrace matches orders to settlement events, checks individual fees and follows refunds into later months. Run the offline HTML app, call a JavaScript library with TypeScript declarations, or process UTF-8 files from a terminal.
+PayoutTrace is an open-source reconciliation engine and offline financial workspace. It helps marketplace sellers, e-commerce operations teams, analysts, and ERP developers investigate differences between expected seller entitlement and received settlement, down to an individual order and statement line.
 
-No marketplace password, hosted database or runtime package required. **Latest verified alpha: 0.3.0-alpha.1.** The core reconciliation engine uses whole Indonesian rupiah (IDR); the financial workspace also supports separate currency ledgers. [GitHub release](https://github.com/wauprianto/PayoutTrace/releases/tag/v0.3.0-alpha.1) · [PyPI](https://pypi.org/project/payouttrace/0.3.0a1/) · [GHCR](https://github.com/wauprianto/PayoutTrace/pkgs/container/payouttrace). [Homebrew tap](https://github.com/wauprianto/homebrew-payouttrace) is available for the previous 0.2.0-alpha.1 (macOS ARM64 tested; this alpha's formula has not been updated). [npm](https://www.npmjs.com/package/payouttrace/v/0.3.0-alpha.1) is published and installs with `npm install payouttrace@0.3.0-alpha.1` or `npm install payouttrace@next` (the npm `latest` tag still points to the previous alpha). WinGet community listing remains pending.
+[![GitHub pre-release](https://img.shields.io/badge/alpha-0.3.0--alpha.1-blue)](https://github.com/wauprianto/PayoutTrace/releases/tag/v0.3.0-alpha.1)
+[![CI](https://github.com/wauprianto/PayoutTrace/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wauprianto/PayoutTrace/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![Sponsor](https://img.shields.io/badge/support-GitHub%20Sponsors-ea4aaa)](https://github.com/sponsors/wauprianto)
 
-## Try it locally
+[**Download offline Studio**](https://github.com/wauprianto/PayoutTrace/releases/download/v0.3.0-alpha.1/PayoutTrace.html) · [Bahasa Indonesia](README.id.md) · [Quick start](docs/getting-started.md) · [Docs](docs/index.md) · [Validation evidence](docs/validation-status.md) · [Support the project](docs/sponsorship.md)
 
-Download the offline `PayoutTrace.html` from the [GitHub release](https://github.com/wauprianto/PayoutTrace/releases/tag/v0.3.0-alpha.1) and verify it against SHA256SUMS.txt. For the published 0.3 alpha source build with Node.js 20+, run these commands from the extracted [tagged source archive](https://github.com/wauprianto/PayoutTrace/archive/refs/tags/v0.3.0-alpha.1.zip).
+![Unified PayoutTrace Studio: local synthetic order reconciliation, gross composition, review table and order-level receipt](media/studio-desktop-light.png)
+
+*Actual Unified Studio preview, captured 1 January 2027 before the 0.3 alpha release. All 12,450 orders and shop labels shown are synthetic. The released Studio retains this layout; no merchant data is displayed. [Dark and mobile views](docs/studio-preview.md).*
+
+> **Release status: public alpha, not production accounting software.** Core and extended functionality have automated and synthetic verification. Current Shopee, Tokopedia and TikTok Shop seller exports, real bank statement compatibility and independent user acceptance are not yet validated. PayoutTrace flags evidence for investigation, not a finding of fraud, certified loss or accounting opinion.
+
+## Why PayoutTrace?
+
+A single settlement total can hide offsetting short payments, duplicated payouts, delayed refunds and fee changes. PayoutTrace separates those outcomes instead of pretending that a net difference tells the whole story.
+
+- **Transparent calculations:** integer IDR reconciliation with scoped order and event identifiers, explicit cutoff, input maps and order-level evidence.
+- **Local-first:** offline HTML, SDKs and CLI do not require a marketplace account or cloud database. Export or save a workspace only when you choose to; protect every real report and manifest.
+- **Integration without lock-in:** MIT-licensed JavaScript, TypeScript declarations, Python reconciliation SDK and optional read-only ERP routes. New financial modules are JS/TS only.
+
+## Try the verified alpha
+
+| Path | Start here | Verified status |
+| --- | --- | --- |
+| Offline Studio | [HTML and SHA256SUMS.txt](https://github.com/wauprianto/PayoutTrace/releases/tag/v0.3.0-alpha.1) | Browser-ready, no installation |
+| Windows | Same release, portable x64/ARM64 launchers | Hosted CI passed; unsigned, no physical-device claim |
+| Node 20+ / TypeScript | `npm install payouttrace@0.3.0-alpha.1` | [npm with signed provenance](https://www.npmjs.com/package/payouttrace/v/0.3.0-alpha.1) |
+| Python 3.10+ | `python -m pip install payouttrace==0.3.0a1` | [PyPI alpha](https://pypi.org/project/payouttrace/0.3.0a1/) |
+| Container | `ghcr.io/wauprianto/payouttrace:0.3.0-alpha.1` | [GHCR](https://github.com/wauprianto/PayoutTrace/pkgs/container/payouttrace), AMD64/ARM64 manifests |
+
+Download the HTML and checksum, compare SHA-256, then open the file directly in a modern browser. Do not bypass warnings to run an unsigned executable. The demo is synthetic. To build from the [tagged source](https://github.com/wauprianto/PayoutTrace/archive/refs/tags/v0.3.0-alpha.1.zip) with Node 20+:
 
 ```sh
 node scripts/build.js
-node bin/payouttrace.js demo --out demo-output
 ```
 
-Open **dist/PayoutTrace.html** directly in a modern browser. The built file can be copied to another device and runs without Node.js. It starts with synthetic records, defaults to Indonesian and switches to English via **ID**. The Reconciliation Command Center traces the gross order value, expected net entitlement, actual payout, and unexplained absolute residual using the active report. Select a stage to inspect its underlying explanation; open a row to inspect payout IDs, fee components and source records. Net variance and absolute residual are distinct measures.
+Open `dist/PayoutTrace.html`. Use **Import data** with local files, and inspect the receipt for an individual order. Select ID/EN and light/dark without switching workspaces. [Full tutorial](docs/getting-started.md).
 
-Choose **Import data** to replace the demo. Select [orders.csv](examples/orders.csv) and both [november.csv](examples/november.csv) and [december.csv](examples/december.csv) as the event files. Switch to **Refund** for the November order with a December refund. **Data audit** shows one replayed event and one event without an order.
+### Reproduce a six-order reconciliation
 
-The browser keeps inputs in memory until you reload or close it. Keep your original exports. CSV downloads follow the current filters. Full JSON includes all orders and events in scope. Do not post real exports to public issues.
+From the extracted tagged source folder:
 
-## What the large demo measures
+```sh
+node bin/payouttrace.js run --orders examples/orders.csv --events examples/november.csv --events examples/december.csv --as-of 2026-12-31 --out review-js
+node bin/payouttrace.js verify --dir review-js
+```
 
-| Check | Synthetic result |
+| Synthetic control | Whole IDR |
 | --- | ---: |
-| Unique orders | 12,450 |
-| Unpaid orders | 127 |
-| Orders with a fee outside tolerance | 43 |
-| Possible double payouts | 12 |
-| Unexplained absolute difference | Rp3,750,000 |
+| Gross seller entitlement | 910,000 |
+| Expected net entitlement | 870,000 |
+| Received net, order-matched scope | 948,000 |
+| Signed variance | +78,000 |
+| Outstanding, tracked separately | 120,000 |
+| Unexplained absolute residual | **210,000** |
 
-Twelve overpayments and thirteen short payments each contribute Rp150,000. The total measures the absolute size of differences needing review. It excludes outstanding balances, differences explained by fees and events without a matching order. A separate signed net variance is available in the audit. The demo also includes 100 refunded orders, 64 across months. Marketplace labels are illustrative. The bundled templates are normalized examples, with no claim of compatibility with a specific vendor's current export.
+A possible double payout contributes 205,000 and a shortage contributes 5,000 to the residual. The signed variance is different because positive and negative amounts offset. Outstanding, fee variances, replayed rows and orphan events are reviewed separately. This teaching case is not seller revenue, a loss estimate or detected fraud. [Independent walkthrough](docs/getting-started.md#2-reproduce-a-six-order-investigation).
 
-## Use it in an application
+### SDK and CLI
 
 ```js
 import { readFileSync } from 'node:fs';
-import { readReport, reconcile } from './src/index.js';
+import { readReport, reconcile } from 'payouttrace';
 
 const load = (file, role) => readReport(readFileSync(file, 'utf8'), role, 'standard', file);
 const report = reconcile({
@@ -46,65 +76,60 @@ const report = reconcile({
   asOf: '2026-12-31', tolerance: 0, feeTolerance: 0
 });
 console.log(report.summary);
-console.table(report.rows.filter(r => r.flags.length).map(r => ({
-  order: r.order_id, flags: r.flags.join(', '), residual: r.residual
-})));
 ```
 
-Run `npm pack` to create a local package. Install that tarball in your own project and import from `payouttrace`. See [plugins and data formats](docs/guide.md) for declarative mappings and trusted code adapters. The optional [Odoo integration](docs/odoo.md) reads confirmed sales via JSON-2 and includes a candidate Odoo 19 export add-on. It never posts journal entries.
-
-## Automate a review
+Run the example from a Node project with the installed package and the tagged source's `examples/` files. For the installed CLI and Python equivalents:
 
 ```sh
-node bin/payouttrace.js run --orders examples/orders.csv --events examples/november.csv --events examples/december.csv --as-of 2026-12-31 --out review-01
-```
-
-The output directory must be new. It contains results.csv, orphans.csv, report.json, summary.json and manifest.json. Add `--fail-on-findings` for exit code 2 on flagged orders, unmatched events or replayed rows. Invalid input exits with 1. A clean run exits with 0. Use `npm test` to run the dependency-free tests.
-
-## Cross-platform SDK and audit
-
-The native Python SDK lives under `python/`. Install the pinned PyPI alpha in an isolated Python 3.10+ environment (no Node.js runtime needed for Python):
-
-```sh
-python -m pip install payouttrace==0.3.0a1
+npx payouttrace demo --out demo-js
+npx payouttrace verify --dir demo-js
 python -m payouttrace demo --out demo-python
 python -m payouttrace verify --dir demo-python
 ```
 
-JavaScript and Python share the
-normalized report/API v1 contract and synthetic reference cases. See
-[architecture](docs/architecture.md) and [distribution status](docs/distribution.md)
-for installation paths and the distinction between prepared and published
-artifacts.
+Use new output directories. Both CLIs generate report artifacts and an SHA-256 manifest. The manifest detects changes relative to a trusted retained manifest; it does not authenticate the source or replace financial review. [Input contract](docs/guide.md) · [Python SDK](python/README.md).
 
-For the previous 0.2 alpha Homebrew CLI, run `brew install wauprianto/payouttrace/payouttrace`.
+## What the Studio implements
 
-For a local-only Docker viewer (public GHCR AMD64/ARM64 image):
+| Capability | Current scope |
+| --- | --- |
+| Marketplace mappings | Explicit CSV/JSON profiles; Shopee, Tokopedia and TikTok Shop examples are **illustrative, not certified exports** |
+| Bank reconciliation and multi-store | Conservative reference-based bank matching; explicit store and account scope |
+| Fee rules and settlement tracking | Effective-dated fee scenarios, due dates and settlement references |
+| Disputes and workspace history | Local review notes and deliberate versioned snapshot export/restore |
+| Excel and ERP | Bounded local XLSX exchange; read-only normalized ERP and optional Odoo 19 sales input |
+| SKU contribution and cash flow | Cost-based contribution estimates and conditional receivable schedules, not audited net profit or guaranteed forecasts |
+| Currency handling | Separate ledgers per currency and explicit dated FX assumptions; core reconciliation remains IDR |
+
+The table groups **12 implemented capabilities**. The extended functions are in `payouttrace/finance`, `payouttrace/analytics`, and `payouttrace/exchange` (JavaScript/TypeScript); Python retains the whole-IDR v1 reconciliation contract. [Workspace details](docs/financial-workspace.md) · [Architecture](docs/architecture.md) · [Feature evidence](docs/validation-status.md).
+
+## Evidence, not adoption claims
+
+- **147 automated tests** across Node (99), Python (28), packaging (11) and local Odoo logic (9).
+- **510/510 synthetic adapter assertions**, not 510 real transactions or verified marketplace formats.
+- [Main release CI: 11/11 jobs passed](https://github.com/wauprianto/PayoutTrace/actions/runs/53215451375), including Chromium browser tests, Windows/macOS/Linux paths and Python 3.10/3.12/3.14. Browser viewport emulation is not physical device certification.
+- The independently installed npm and PyPI packages reproduced the same 12,450-order synthetic demo and six manifest checksums per CLI. Unexplained absolute residual: Rp3,750,000; neither this figure nor the demo represents a real seller.
+- [Eight release files and registry verification](docs/releases/0.3.0-alpha.1.md), including exact package bytes and versioned container manifests.
+
+No external pilot user or real vendor compatibility is claimed. Consult the [validation matrix](docs/validation-status.md) for what is not yet verified.
+
+## Make the next release better
+
+If you work with marketplace statements, ERP, finance operations, or data engineering, you can help by trying a synthetic case, reporting an ambiguity, reviewing a mapping or contributing a regression test.
+
+[Start the 10–15 minute pilot](docs/community-feedback.md) · [Feedback issue #4](https://github.com/wauprianto/PayoutTrace/issues/4) · [Contribute](CONTRIBUTING.md) · [Roadmap](ROADMAP.md) · [Security](SECURITY.md)
+
+**Sponsorship helps maintain an inspectable, local-first reconciliation toolkit:** independent financial validation, compatibility testing, accessibility and documentation. It is voluntary support, not a purchase of access, financial certification or guaranteed support SLA. [See the funding priorities and evidence](docs/sponsorship.md) · [GitHub Sponsors](https://github.com/sponsors/wauprianto).
+
+## Distribution notes
+
+The npm `next` tag points to 0.3.0-alpha.1; `latest` remains the previous 0.2 alpha, not a stable release. Pin your version. For a local-only container:
 
 ```sh
 docker pull ghcr.io/wauprianto/payouttrace:0.3.0-alpha.1
 docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/wauprianto/payouttrace:0.3.0-alpha.1
 ```
 
-Open http://127.0.0.1:8080. Do not expose the port publicly. Published image manifests and CI build passed; fresh public image runtime is not independently verified. Local Odoo 19/PostgreSQL installation, three framework tests and API ACL tests, desktop JSON and mobile-viewport CSV passed on synthetic data; this is not production accounting certification.
+Open http://127.0.0.1:8080. Do not expose the port publicly. The public image manifest is verified; fresh public runtime was not independently tested. The [Homebrew owner tap](https://github.com/wauprianto/homebrew-payouttrace) still serves 0.2 alpha (macOS ARM64 tested); WinGet, Docker Hub, Odoo Apps and Zenodo are not published for 0.3 alpha. [Distribution details](docs/distribution.md).
 
-Both CLIs write a private `manifest.json` containing the input byte hashes,
-configuration and output checksums. Run:
-
-```sh
-node bin/payouttrace.js verify --dir review-01
-```
-
-This detects changes against the retained manifest; it is not a digital
-signature or independent proof of accounting correctness. Keep originals
-and manifest separately in protected storage.
-
-## Support the project
-
-ERP teams, accounting vendors, sellers and omnichannel platforms can contribute anonymized format specifications, synthetic fixtures or [sponsor maintenance](https://github.com/sponsors/wauprianto). High-value work includes versioned report mappings and documented refund cases. See [contribution guidelines](CONTRIBUTING.md). Licensed under [MIT](LICENSE).
-
-### Unified Studio — 0.3.0-alpha.1
-
-The main source includes a unified light/dark offline workspace: **bank matching, scoped multi-store reporting, effective-dated fees, settlement tracking, local disputes, XLSX, SKU contribution, cash-flow forecasting, ERP import, separate currency ledgers and snapshots**, alongside marketplace adapters. Download the verified offline HTML above or build the tagged 0.3 source. The previous alpha remains available.
-
-The new SDK modules are JavaScript/TypeScript only: `payouttrace/finance`, `payouttrace/analytics`, `payouttrace/exchange`. Python retains the existing IDR reconciliation API v1. See [release notes](docs/releases/0.3.0-alpha.1.md), [financial workspace](docs/financial-workspace.md), [analytics](docs/analytics.md) and [Excel/ERP](docs/excel-erp.md). Actual marketplace reports and pilot acceptance remain unverified.
+Maintained by [Prianto Sanema Wau](https://github.com/wauprianto) · [MIT License](LICENSE) · [Citation](CITATION.cff)

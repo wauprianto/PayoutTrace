@@ -1,7 +1,7 @@
 # Security / Keamanan
 
 PayoutTrace is local-first. The file-based engine, SDKs and offline HTML do not
-need marketplace credentials or a hosted database. Nevertheless, imported
+need marketplace credentials or a hosted database. The optional Odoo JSON-2 input makes explicit HTTPS requests to the configured Odoo instance; use a least-privilege read-only account. Nevertheless, imported
 marketplace exports and derived reports may contain confidential business
 information. Treat all export bundles and manifests as private records.
 
@@ -18,7 +18,7 @@ information. Treat all export bundles and manifests as private records.
   does not authenticate the exporter or make edited evidence tamper-proof.
 
 Report suspected vulnerabilities via GitHub private vulnerability reporting if
-enabled, or contact the maintainer privately without sending raw sensitive data.
+enabled, or contact the maintainer privately without sending raw sensitive data. No response-time SLA is promised; keep exploit details out of public issues until responsibly resolved.
 Include the affected version and a minimal synthetic reproducer. Do not open a
 public issue describing an exploitable flaw before a fix is available.
 

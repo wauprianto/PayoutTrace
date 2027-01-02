@@ -17,7 +17,9 @@ been approved and verified independently.
 | GHCR | `ghcr.io/wauprianto/payouttrace:0.3.0-alpha.1`; anonymous AMD64/ARM64 manifest verified, fresh public runtime not independently tested. |
 | Homebrew / WinGet / Docker Hub / Odoo Apps / Zenodo | No new publication for 0.3 alpha; previous Homebrew tap remains 0.2 alpha. |
 
-Pin current installs: `npm install payouttrace@0.3.0-alpha.1`; `python -m pip install payouttrace==0.3.0a1`; `docker pull ghcr.io/wauprianto/payouttrace:0.3.0-alpha.1`. See the [current release evidence](releases/0.3.0-alpha.1.md). The remainder of this document preserves 0.2-alpha historical verification and examples; use the version-pinned 0.3 commands above for the new release.
+**Immutable package metadata:** the published npm and PyPI archives contain the README from the time they were built, which may say “candidate.” The published tag, checksums, registry versions and current repository documentation are the authority for actual status. Do not overwrite or republish the same version to change a description. Update package documentation in a separately approved future release.
+
+Pin current installs: `npm install payouttrace@0.3.0-alpha.1`; `python -m pip install payouttrace==0.3.0a1`; `docker pull ghcr.io/wauprianto/payouttrace:0.3.0-alpha.1`. See the [current release evidence](releases/0.3.0-alpha.1.md). The historical table below preserves the 0.2-alpha evidence; subsequent install examples use the current 0.3 alpha unless explicitly marked otherwise.
 
 ## Historical verified release status (1 January 2027)
 
@@ -52,12 +54,24 @@ application and synthetic examples, runs without Node, and works without a
 network connection. Import and reconciliation happen in the browser; real
 customer reports should not be published in a GitHub issue or CI artifact.
 
+### npm: published alpha
+
+Use Node 20+ and pin the verified pre-release:
+
+```sh
+npm install payouttrace@0.3.0-alpha.1
+npx payouttrace demo --out demo-js
+npx payouttrace verify --dir demo-js
+```
+
+For local package install, download the exact `payouttrace-0.3.0-alpha.1.tgz` asset and verify the checksum before `npm install ./payouttrace-0.3.0-alpha.1.tgz`. The `next` tag points to 0.3 alpha; `latest` remains 0.2 alpha.
+
 ### Python: published alpha
 
 Use Python 3.10+ in an isolated virtual environment:
 
 ```sh
-python -m pip install payouttrace==0.2.0a1
+python -m pip install payouttrace==0.3.0a1
 python -m payouttrace demo --out demo-python
 python -m payouttrace verify --dir demo-python
 ```
@@ -70,9 +84,9 @@ Docker serves the **same offline viewer** from a read-only HTTP server. The
 container is not a backend/API/upload service. Use the public, version-pinned GHCR image:
 
 ```sh
-docker pull ghcr.io/wauprianto/payouttrace:0.2.0-alpha.1
+docker pull ghcr.io/wauprianto/payouttrace:0.3.0-alpha.1
 docker run --rm --read-only --cap-drop ALL --security-opt no-new-privileges \
-  -p 127.0.0.1:8080:8080 ghcr.io/wauprianto/payouttrace:0.2.0-alpha.1
+  -p 127.0.0.1:8080:8080 ghcr.io/wauprianto/payouttrace:0.3.0-alpha.1
 ```
 
 Alternatively build locally:
@@ -115,6 +129,8 @@ full Node/Python CLI. WinGet would provision this viewer and its
 `payouttrace-studio` command; Homebrew would provision the Node CLI.
 
 ## Release workflow (manual, owner-approved)
+
+Trusted Publishing is configured for npm (environment `npm`) and PyPI (environment `pypi`) on `wauprianto/PayoutTrace` / `release.yml`. GitHub Releases and GHCR use scoped workflow permissions. The publication of 0.3 alpha used an immutable source tag and a separate one-time npm-only recovery; do not rerun that recovery after completion. See [release evidence](releases/0.3.0-alpha.1.md).
 
 The CI workflow tests Node 20/22/24, Linux/Windows/macOS, Python, cross-SDK
 checks, browser workflows, TypeScript, container smoke tests, Odoo pure logic,
@@ -168,7 +184,7 @@ public package repositories. Once the reviewed release is actually published:
 
 ```sh
 python packaging/generate-platform-manifests.py \
-  --version 0.2.0-alpha.1 --out platform-manifests
+  --version 0.3.0-alpha.1 --out platform-manifests
 ```
 
 The generator reads the actual published GitHub release and release assets from
