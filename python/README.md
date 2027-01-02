@@ -1,8 +1,8 @@
 # PayoutTrace — native Python SDK
 
-**Published alpha `0.3.0a1`** · MIT · Python 3.10+
+**Alpha `0.3.0a2`** · MIT · Python 3.10+
 
-Version alignment only: this SDK retains the existing whole-IDR reconciliation API v1. New finance, analytics and exchange workspace SDK modules are JavaScript/TypeScript only. [PyPI 0.3.0a1](https://pypi.org/project/payouttrace/0.3.0a1/) is published and its wheel and sdist match the GitHub release assets.
+Version alignment only: this SDK retains the existing whole-IDR reconciliation API v1. New finance, analytics and exchange workspace SDK modules are JavaScript/TypeScript only. This version accompanies the TraceFlow Studio release; the Python engine API is unchanged. Check [PyPI 0.3.0a2](https://pypi.org/project/payouttrace/0.3.0a2/) for availability and verified distribution hashes.
 
 [Repository](https://github.com/wauprianto/PayoutTrace) · [Report contract](https://github.com/wauprianto/PayoutTrace/blob/main/docs/guide.md) · [Bahasa Indonesia](#bahasa-indonesia)
 
@@ -12,10 +12,10 @@ hosted database or internet connection is needed. Inputs remain local unless you
 send the resulting reports elsewhere. The JavaScript SDK is a separate implementation; cross-SDK
 tests compare complete version-1 report objects.
 
-## Install the verified alpha
+## Install the alpha
 
 ```sh
-python -m pip install payouttrace==0.3.0a1
+python -m pip install payouttrace==0.3.0a2
 python -m payouttrace --version
 ```
 

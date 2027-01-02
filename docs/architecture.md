@@ -14,7 +14,7 @@ flowchart TD
     N --> PY["Python reconciliation engine • IDR API v1"]
     D["Local XLSX / bank / cost / schedule records"] --> X["JS/TS extended tools"]
     JS --> X
-    JS --> ST["Unified Studio • offline HTML"]
+    JS --> ST["TraceFlow Studio • offline HTML"]
     X --> ST
     JS --> JC["Node CLI + npm SDK"]
     PY --> PC["Python CLI + PyPI SDK"]
@@ -49,6 +49,10 @@ unseen fees, purchases or cash transfers.
 6. Studio holds uploaded data in memory; explicit snapshots are exports and
    restores, not automatic browser persistence. Keep snapshots, reports and
    manifests private. The local browser workflow requires no marketplace credentials.
+
+## Target ecosystem / Ekosistem target
+
+The target architecture connects marketplace files, ERP/Odoo and CSV/JSON to the local reconciliation, fees and refund engine, with JS/TS npm SDK, Python PyPI SDK and offline HTML/container delivery. Audit outputs are explicit reports and manifests, not a cloud financial service. Docker Hub, Homebrew, WinGet, Zenodo and Odoo Apps are distribution targets, not prerequisites or implied public listings. The [distribution matrix](distribution.md) separates verified channels from planned ones. The 2.0 milestone is a roadmap goal rather than the current alpha version.
 
 ## Distribution versus runtime
 

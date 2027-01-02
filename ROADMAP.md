@@ -1,7 +1,7 @@
 # Roadmap / Peta jalan
 
-**Current release:** [0.3.0-alpha.1](docs/releases/0.3.0-alpha.1.md), published
-and verified 2 January 2027 WIB. The next priority is evidence from users and
+**TraceFlow source version:** [0.3.0-alpha.2](docs/releases/0.3.0-alpha.2.md).
+Previous alpha [0.3.0-alpha.1](docs/releases/0.3.0-alpha.1.md) was published and verified 2 January 2027 WIB. The next priority is evidence from users and
 authorized reports, not an arbitrary increase in feature count. Dates,
 platform submissions and future versions are not promised.
 
@@ -9,7 +9,7 @@ platform submissions and future versions are not promised.
 | --- | --- | --- |
 | 0.1 prototype | Complete | Core offline reconciliation, demo, initial CI |
 | 0.2 alpha | Published | Cross-platform core SDK, traceable report artifacts |
-| 0.3 alpha | Published | Unified Studio, 12 capabilities, GitHub/npm/PyPI/GHCR verified |
+| 0.3 alpha | Alpha | Unified Studio, 12 capabilities; TraceFlow UI; [distribution status](docs/distribution.md) |
 | Alpha validation and pilot | **Next** | Real authorized independent mapping checks, usable onboarding and failure fixes |
 | Beta | Not reached | Evidence for the exact promoted formats; pilot acceptance; transparent limitations |
 | 1.0 stable | Future | Versioned API/format contract, verified advertised platforms, privacy and incident process |

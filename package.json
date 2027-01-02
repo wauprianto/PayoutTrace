@@ -1,6 +1,6 @@
 {
   "name": "payouttrace",
-  "version": "0.3.0-alpha.1",
+  "version": "0.3.0-alpha.2",
   "description": "Offline marketplace payout reconciliation for IDR ledgers, with fee and refund tracing",
   "type": "module",
   "license": "MIT",
